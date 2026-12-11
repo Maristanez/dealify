@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Rehearsal — option B, ghost chat replaces the queue</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&display=swap">
+<style>
+@font-face{font-family:Satoshi;src:url(/_blob/b38898025e0cf8d36b5808d3bcbae6a9) format("woff2");font-weight:300 900;font-display:swap}
+body{margin:0;background:#004c4c;font-family:Satoshi,system-ui,sans-serif;color:#2f1604;font-variant-numeric:tabular-nums}
+a{color:#004c4c}a:hover{color:#002d2d}
+.h{font-family:Fredoka,sans-serif;font-weight:550;margin:0}
+.mut{color:#5c503e;font-size:12px}
+.btn{font:inherit;font-weight:700;min-height:36px;padding:0 12px;border-radius:8px;border:1.5px solid #004c4c;background:transparent;color:#004c4c;cursor:pointer}
+.chip{display:inline-flex;align-items:center;height:24px;padding:0 9px;border-radius:999px;font-size:11.5px;font-weight:700;border:1.5px solid #2f1604}
+.gb{border:1.5px dashed #5c503e;border-radius:12px;padding:8px 11px;font-size:12.5px;line-height:1.4;background:#fdf3e399;color:#2f1604cc;max-width:88%}
+.gb.k{border-color:#004c4c;background:#ccffff55;align-self:flex-end}
+*:focus-visible{outline:3px solid #004c4c;outline-offset:3px}
+</style>
+</helmet>
+<div style="width: 900px; height: 660px; box-sizing: border-box; padding: 20px; display: flex; flex-direction: column; gap: 10px">
+  <div style="display: flex; justify-content: space-between; align-items: baseline; color: #fdf3e3"><h1 class="h" style="font-size: 16px; color: #ccffff">Option B · selecting a ghost swaps the queue for its chat; the traces shift right</h1><span style="font-size: 12px">Back to queue restores it</span></div>
+  <section style="flex: 1; background: #fdf3e3; border-radius: 14px; box-shadow: 0 8px 24px #002d2d33; padding: 10px; min-height: 0">
+    <div style="height: 100%; box-sizing: border-box; border: 2px dashed #2f1604; border-radius: 10px; padding: 14px 16px; display: flex; flex-direction: column; gap: 12px">
+      <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px">
+        <h2 class="h" style="font-size: 20px">Rehearsal · 300 ghost shoppers</h2>
+        <div style="display: flex; gap: 8px; align-items: center"><button class="btn" style="display: inline-flex; align-items: center; gap: 6px"><svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M6 4l14 8-14 8z"/></svg>Play</button><span class="chip" style="background: #004c4c; color: #fdf3e3; border-color: #004c4c">1×</span><span class="chip">4×</span></div>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px">
+        <div style="display: flex; flex-direction: column"><span class="mut" style="font-weight: 750">Sales won</span><span><b class="h" style="font-size: 24px">214</b> <span class="mut">of 300 · saved 206</span></span></div>
+        <div style="display: flex; flex-direction: column"><span class="mut" style="font-weight: 750">Average profit per sale</span><span><b class="h" style="font-size: 24px">$41.60</b> <span class="mut">saved $43.10</span></span></div>
+        <div style="display: flex; flex-direction: column"><span class="mut" style="font-weight: 750">Deals below cost</span><span><b class="h" style="font-size: 24px">0</b> <span class="mut">always</span></span></div>
+      </div>
+      <div style="display: grid; grid-template-columns: 330px 1fr 120px; gap: 14px; flex: 1; min-height: 0">
+        <aside aria-label="Ghost chat" style="display: flex; flex-direction: column; gap: 8px; background: #fffaf2; border: 1.5px dashed #5c503e; border-radius: 12px; padding: 12px; min-height: 0">
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px">
+            <div style="display: flex; align-items: center; gap: 8px"><svg role="img" aria-label="bargain silhouette" width="28" height="28" viewBox="0 0 24 24" style="opacity: .75"><path d="M12 3a5 5 0 0 1 5 5v2H7V8a5 5 0 0 1 5-5zm-8 8h16v2H4zM5 22a7 7 0 0 1 14 0z" fill="#2f1604"/></svg><span class="chip" style="border-style: dashed; color: #5c503e; border-color: #5c503e">Rehearsal · synthetic shopper #142 · bargain</span></div>
+            <button class="btn" style="min-height: 30px; padding: 0 8px; font-size: 11.5px">Back to queue</button>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 6px; overflow: hidden">
+            <span class="mut" style="text-align: center">Round 1 of 4 · willing to pay $118</span>
+            <div class="gb">I'll give you $89 for the Trail Runner 2.</div>
+            <div class="gb k">Holding at $149 — stocked 94 days ago. Socks or gaiters with it, if that helps.</div>
+            <span class="mut" style="text-align: center">Round 2 of 4</span>
+            <div class="gb">$102, and I take them today.</div>
+            <div class="gb k">$135 held for 15 minutes.</div>
+            <span class="mut" style="text-align: center">Round 3 of 4</span>
+            <div class="gb">$112.</div>
+            <div class="gb k">$127. Last season's model, still a good shoe.</div>
+            <span class="mut" style="text-align: center">Round 4 of 4 · final</span>
+            <div class="gb">$118 and we're done.</div>
+            <div class="gb k">$120, final. Deal — profit $42.</div>
+          </div>
+          <span class="mut" style="margin-top: auto">Rule-based — no AI call · composed from GymShopper.rounds</span>
+        </aside>
+        <div style="display: flex; flex-direction: column; gap: 6px; min-width: 0">
+          <svg viewBox="0 0 420 250" width="100%" height="250" role="img" aria-label="Price traces stepping down against cost and floor; ghost 142 highlighted" style="background: #fffaf2; border-radius: 10px">
+            <rect x="40" y="0" width="99" height="250" fill="#2f1604" opacity=".06"/>
+            <line x1="40" y1="0" x2="40" y2="250" stroke="#2f1604" stroke-width="2"/><line x1="139" y1="0" x2="139" y2="250" stroke="#004c4c" stroke-width="2"/><line x1="390" y1="0" x2="390" y2="250" stroke="#5c503e" stroke-dasharray="4 4"/>
+            <text x="44" y="242" font-size="11" font-weight="700" fill="#2f1604">cost</text><text x="143" y="242" font-size="11" font-weight="700" fill="#004c4c">floor</text><text x="366" y="242" font-size="11" fill="#5c503e">list</text>
+            <polyline points="390,14 321,14 321,32 282,32 282,50 247,50" fill="none" stroke="#004c4c" stroke-width="1.5" opacity=".55"/><circle cx="247" cy="50" r="5" fill="#004c4c"/>
+            <polyline points="390,28 321,28 321,46 282,46" fill="none" stroke="#004c4c" stroke-width="1.5" opacity=".55"/><circle cx="282" cy="46" r="5" fill="#004c4c"/>
+            <polyline points="390,42 321,42 321,60 282,60 282,78 247,78 247,96 210,96" fill="none" stroke="#2f1604" stroke-width="1.5" opacity=".5"/><circle cx="210" cy="96" r="5" fill="#fffaf2" stroke="#2f1604" stroke-width="1.6"/>
+            <polyline points="390,70 321,70 321,88 282,88 282,106 247,106 247,124 210,124" fill="none" stroke="#004c4c" stroke-width="3"/><circle cx="210" cy="124" r="7" fill="#004c4c" stroke="#2f1604" stroke-width="2"/><text x="222" y="128" font-size="11" font-weight="750" fill="#2f1604">#142 · $120</text>
+            <polyline points="390,98 321,98 321,116 282,116 282,134 247,134" fill="none" stroke="#2f1604" stroke-width="1.5" opacity=".5"/><circle cx="247" cy="134" r="5" fill="#fffaf2" stroke="#2f1604" stroke-width="1.6"/>
+            <polyline points="390,126 321,126" fill="none" stroke="#004c4c" stroke-width="1.5" opacity=".55"/><circle cx="321" cy="126" r="5" fill="#004c4c"/>
+            <polyline points="390,154 321,154 321,172 282,172 282,190 247,190 247,208 210,208" fill="none" stroke="#8a7a00" stroke-width="1.5" opacity=".8"/><circle cx="210" cy="208" r="5" fill="#f6d809" stroke="#2f1604" stroke-width="1.2"/>
+            <polyline points="390,182 321,182 321,200 282,200" fill="none" stroke="#2f1604" stroke-width="1.5" opacity=".5"/><circle cx="282" cy="200" r="5" fill="#fffaf2" stroke="#2f1604" stroke-width="1.6"/>
+          </svg>
+          <span class="mut">Other ghosts dim to 50 %; the selected trace is drawn thick with its outcome.</span>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 10px">
+          <div style="display: flex; flex-direction: column; gap: 4px"><span class="mut" style="font-weight: 750">Sold · 214</span><div style="display: flex; flex-wrap: wrap; gap: 3px"><span style="width: 9px; height: 9px; border-radius: 50%; background: #004c4c"></span><span style="width: 9px; height: 9px; border-radius: 50%; background: #004c4c"></span><span style="width: 9px; height: 9px; border-radius: 50%; background: #004c4c"></span><span style="width: 9px; height: 9px; border-radius: 50%; background: #004c4c"></span><span style="width: 9px; height: 9px; border-radius: 50%; background: #004c4c"></span><span style="width: 9px; height: 9px; border-radius: 50%; background: #004c4c"></span><span style="width: 9px; height: 9px; border-radius: 50%; background: #004c4c"></span><span style="width: 9px; height: 9px; border-radius: 50%; background: #004c4c"></span><span style="width: 9px; height: 9px; border-radius: 50%; background: #004c4c"></span><span style="width: 9px; height: 9px; border-radius: 50%; background: #004c4c"></span><span style="width: 9px; height: 9px; border-radius: 50%; background: #004c4c"></span><span style="width: 9px; height: 9px; border-radius: 50%; background: #004c4c"></span></div><span class="mut">profit $8,902</span></div>
+          <div style="display: flex; flex-direction: column; gap: 4px"><span class="mut" style="font-weight: 750">Walked · 86</span><div style="display: flex; flex-wrap: wrap; gap: 3px"><span style="width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid #2f1604; box-sizing: border-box"></span><span style="width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid #2f1604; box-sizing: border-box"></span><span style="width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid #2f1604; box-sizing: border-box"></span><span style="width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid #2f1604; box-sizing: border-box"></span><span style="width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid #2f1604; box-sizing: border-box"></span></div><span class="mut">19 would have paid the floor</span></div>
+          <div style="display: flex; flex-direction: column; gap: 4px"><span class="mut" style="font-weight: 750">Would ask you · 11</span><div style="display: flex; gap: 3px"><span style="width: 9px; height: 9px; border-radius: 50%; background: #f6d809; border: 1px solid #2f1604; box-sizing: border-box"></span><span style="width: 9px; height: 9px; border-radius: 50%; background: #f6d809; border: 1px solid #2f1604; box-sizing: border-box"></span></div></div>
+        </div>
+      </div>
+      <span class="mut">300 synthetic shoppers — rule-based, seeded (seed 42), results might differ from actual buyer behaviour.</span>
+    </div>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":900,"height":660}}'>
+class Component extends DCLogic { renderVals(){ return {}; } }
+</script>
+</body>
+</html>

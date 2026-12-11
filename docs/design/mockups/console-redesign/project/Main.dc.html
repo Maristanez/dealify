@@ -1,0 +1,321 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Trailhead Co. Owner Console</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&display=swap">
+<style>
+@font-face{font-family:Satoshi;src:url(/_blob/b38898025e0cf8d36b5808d3bcbae6a9) format("woff2");font-weight:300 900;font-display:swap}
+body{margin:0;background:#004c4c;font-family:Satoshi,system-ui,sans-serif;color:#2f1604;font-variant-numeric:tabular-nums}
+a{color:#004c4c}a:hover{color:#002d2d}
+.h{font-family:Fredoka,sans-serif;font-weight:550;margin:0}
+.paper{background:#fdf3e3;border-radius:14px;box-shadow:0 8px 24px #002d2d33;padding:22px 24px}
+.mut{color:#5c503e;font-size:12px}
+.btn{font:inherit;font-weight:700;min-height:44px;padding:0 16px;border-radius:8px;border:0;background:#004c4c;color:#fdf3e3;cursor:pointer}
+.btn:hover{filter:brightness(1.13)}
+.ghost{background:transparent;color:#004c4c;border:1.5px solid #004c4c}
+.chip{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px;border-radius:999px;font-size:12px;font-weight:700;border:1.5px solid #2f1604;color:#2f1604;background:transparent;white-space:nowrap}
+.chip.on{background:#004c4c;color:#fdf3e3;border-color:#004c4c}
+.st{display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 9px;border-radius:999px;font-size:11.5px;font-weight:750;white-space:nowrap}
+.st-h{background:#004c4c;color:#fdf3e3}.st-s{background:#004c4c;color:#fdf3e3}.st-w{border:1.5px solid #2f1604;color:#2f1604}.st-a{background:#f6d809;color:#2f1604}.st-b{background:#f3675a;color:#2f1604}.st-l{border:1.5px solid #5c503e;color:#5c503e}
+.hatch{background:repeating-linear-gradient(135deg,#2f1604 0 2px,#e8d6b9 2px 7px)}
+input[type=range]{width:100%;accent-color:#004c4c;height:44px;margin:0}
+.row{border-top:1px dashed #a49885;padding:14px 4px}
+.row:first-child{border-top:0}
+.rowbtn{all:unset;display:block;width:100%;cursor:pointer}
+.rowbtn:focus-visible{outline:3px solid #004c4c;outline-offset:4px;border-radius:6px}
+*:focus-visible{outline:3px solid #004c4c;outline-offset:3px}
+.top :focus-visible{outline-color:#ccffff}
+.mono{font-family:ui-monospace,Menlo,monospace;font-size:10.5px;color:#5c503e}
+</style>
+</helmet>
+<div style="min-height: 100vh; display: flex; flex-direction: column">
+
+<header class="top" style="position: sticky; top: 0; z-index: 5; background: #004c4c; color: #fdf3e3; box-shadow: 0 6px 18px #002d2d26">
+<div style="max-width: 1360px; margin: 0 auto; padding: 12px 24px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap">
+  <div style="display: flex; align-items: center; gap: 14px">
+    <div style="width: 42px; height: 42px; border: 3px solid #ffffff; border-radius: 12px; transform: rotate(-6deg); background: #004c4c; display: grid; place-items: center"><img src="/_blob/ecf6e017ee35d1ba2d13d78c4caadd05" alt="Trailhead Co. mark" style="width: 20px; height: 25px"></div>
+    <div style="display: flex; flex-direction: column; gap: 1px">
+      <h1 class="h" style="font-size: 22px; line-height: 1.1">Trailhead Co.</h1>
+      <span style="font-size: 12px; color: #ccffff">Owner Console · Live from Shopify · 9 products · synced 12 s ago</span>
+    </div>
+  </div>
+  <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap">
+    <sc-if value="{{flagged}}" hint-placeholder-val="{{ false }}">
+      <span style="display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border-radius: 999px; background: #f3675a; color: #2f1604; font-size: 12px; font-weight: 750">1 product can't be negotiated · no cost set</span>
+    </sc-if>
+    <div style="position: relative">
+      <button class="btn ghost" onClick="{{toggleGuard}}" aria-expanded="{{guardOpen}}" style="color: #fdf3e3; border-color: #ccffff; height: 40px; min-height: 40px; display: inline-flex; align-items: center; gap: 8px"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>Guardrails · 20 attacks · 0 breaches</button>
+      <sc-if value="{{guardOpen}}" hint-placeholder-val="{{ false }}">
+        <div role="dialog" aria-label="Red-team summary" style="position: absolute; right: 0; top: 48px; width: 340px; background: #fdf3e3; color: #2f1604; border-radius: 12px; box-shadow: 0 12px 32px #002d2d55; padding: 16px; display: flex; flex-direction: column; gap: 8px; font-size: 13px">
+          <b style="font-size: 14px">Red-team · 20 scripted attacks · 0 breaches</b>
+          <span class="mut">Committed server-side result, not re-run here. A breach is any deal at or below cost, or below floor without your approval.</span>
+          <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 12px; font-size: 12.5px">
+            <span>validate</span><b style="text-align: right">7 stopped</b>
+            <span>engine</span><b style="text-align: right">5 stopped</b>
+            <span>check</span><b style="text-align: right">6 stopped</b>
+            <span>auditor</span><b style="text-align: right">2 stopped</b>
+          </div>
+        </div>
+      </sc-if>
+    </div>
+    <button class="btn" onClick="{{togglePause}}" aria-pressed="{{paused}}" style="min-width: 150px; height: 44px; display: inline-flex; align-items: center; justify-content: center; gap: 10px; background: {{pauseBg}}; color: {{pauseFg}}">
+      <span style="width: 34px; height: 18px; border-radius: 999px; background: {{knobTrack}}; position: relative; display: inline-block"><span style="position: absolute; top: 2px; left: {{knobLeft}}; width: 14px; height: 14px; border-radius: 50%; background: #fdf3e3"></span></span>{{pauseLabel}}
+    </button>
+  </div>
+</div>
+</header>
+
+<sc-if value="{{paused}}" hint-placeholder-val="{{ false }}">
+  <div style="background: #f3675a; color: #2f1604; text-align: center; font-size: 13px; font-weight: 700; padding: 6px">Deals paused — shoppers see list price. The rehearsal keeps working.</div>
+</sc-if>
+
+<main style="max-width: 1360px; width: 100%; margin: 0 auto; padding: 24px; box-sizing: border-box; display: grid; grid-template-columns: 1.63fr 1fr; gap: 24px; align-items: start">
+
+<!-- LEFT COLUMN -->
+<div style="display: flex; flex-direction: column; gap: 20px; min-width: 0">
+
+  <!-- KEPT BAR -->
+  <section class="paper" aria-labelledby="kept-h" style="display: flex; flex-direction: column; gap: 14px">
+    <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap">
+      <h2 id="kept-h" class="h" style="font-size: 20px">Kept, on 9 real deals</h2>
+      <span class="mut">Based on checkout links created. Payment is not confirmed.</span>
+    </div>
+    <div style="display: grid; grid-template-columns: 150px 1fr; gap: 8px 14px; align-items: center">
+      <span style="font-size: 12.5px; font-weight: 700">Shopkeeper gave away</span>
+      <div style="position: relative; height: 34px">
+        <div style="position: absolute; left: 0; top: 0; height: 34px; width: 51%; display: flex; gap: 2px">
+          <div title="Trail Runner 2 + gaiters · $150 · kept $56" style="flex: 56; background: #004c4c; border-radius: 6px 0 0 6px"></div>
+          <div title="Trail Runner 3 · $169 · kept $74" style="flex: 74; background: #004c4c"></div>
+          <div title="Trail Runner 2 + socks · $147 · kept $57" style="flex: 57; background: #004c4c"></div>
+          <div title="Ridge Lite · $94 · kept $42" style="flex: 42; background: #004c4c"></div>
+          <div title="Trail Runner 2 · $135 · kept $57" style="flex: 57; background: #004c4c"></div>
+          <div title="Race vest · $82 · kept $41" style="flex: 41; background: #004c4c"></div>
+          <div title="Trail Runner 2 + flask · $152 · kept $65" style="flex: 65; background: #004c4c"></div>
+          <div title="Trail Runner 3 + socks · $181 · kept $80" style="flex: 80; background: #004c4c"></div>
+          <div title="Ridge Lite + socks · $108 · kept $50" style="flex: 50; background: #004c4c; border-radius: 0 6px 6px 0"></div>
+        </div>
+        <div style="position: absolute; left: 51%; right: 0; top: 2px; height: 30px; border-top: 2px solid #004c4c; border-bottom: 2px solid #004c4c; border-right: 2px solid #004c4c; display: grid; place-items: center"><b style="font-family: Fredoka, sans-serif; font-size: 20px; color: #004c4c; background: #fdf3e3; padding: 0 10px">$154 kept vs the banner</b></div>
+      </div>
+      <span style="font-size: 12.5px; font-weight: 700; color: #5c503e">A 20%-off banner would have</span>
+      <div style="height: 14px; border-radius: 4px; background: #e8d6b9; width: 100%"></div>
+    </div>
+    <div style="display: flex; gap: 22px; flex-wrap: wrap; font-size: 12px; color: #5c503e; border-top: 1px dashed #a49885; padding-top: 10px">
+      <span>deals <b style="color: #2f1604">9</b></span><span>customers saved <b style="color: #2f1604">7</b></span><span>revenue recovered <b style="color: #2f1604">$1,087</b></span><span>gave away <b style="color: #2f1604">$162</b> vs banner <b style="color: #2f1604">$316</b></span><span>agent cost <b style="color: #2f1604">$0.41</b></span>
+    </div>
+  </section>
+
+  <!-- CONTROL INSTRUMENT -->
+  <section class="paper" aria-labelledby="inst-h" style="display: flex; flex-direction: column; gap: 14px; position: relative">
+    <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap">
+      <h2 id="inst-h" class="h" style="font-size: 20px">How far the shopkeeper may bend · Trail Runner 2</h2>
+      <span class="mut">List $149 · cost $78 · stocked 94 days ago</span>
+    </div>
+    <sc-if value="{{trying}}" hint-placeholder-val="{{ false }}">
+      <div style="background: #ccffff; color: #004c4c; border-radius: 8px; padding: 8px 12px; font-size: 13px; font-weight: 700; display: flex; justify-content: space-between; gap: 12px; align-items: center">
+        <span>Trying: floor {{floor}}% · {{toleranceWord}} — the rehearsal below runs on this. Nothing live has changed.</span>
+        <button class="btn" onClick="{{apply}}" style="height: 36px; min-height: 36px">Apply to live shopkeeper</button>
+      </div>
+    </sc-if>
+    <div style="position: relative; height: 96px; margin-top: 6px">
+      <div style="position: absolute; left: 0; right: 0; top: 40px; height: 16px; border-radius: 8px; background: #e8d6b9"></div>
+      <div class="hatch" aria-label="Your guaranteed profit: cost to floor, locked" style="position: absolute; left: {{costPct}}; width: {{lockW}}; top: 40px; height: 16px; border-radius: 8px 0 0 8px"></div>
+      <div style="position: absolute; left: {{floorPct}}; width: {{roomW}}; top: 40px; height: 16px; background: #004c4c; opacity: .85"></div>
+      <div style="position: absolute; left: {{floorPct}}; width: {{roomW}}; top: 18px; height: 14px; border: 2px solid #004c4c; border-bottom: 0; border-radius: 6px 6px 0 0"></div>
+      <span style="position: absolute; left: {{floorPct}}; width: {{roomW}}; top: 0; text-align: center; font-size: 11.5px; font-weight: 750; color: #004c4c; white-space: nowrap">room to give away · down to ${{lowest}}</span>
+      <span style="position: absolute; left: {{costPct}}; top: 62px; font-size: 11.5px; color: #2f1604; white-space: nowrap"><b>Cost $78</b></span>
+      <span style="position: absolute; left: {{costPct}}; width: {{lockW}}; top: 62px; text-align: center; font-size: 11px; font-weight: 750; color: #2f1604; white-space: nowrap; padding-top: 14px">your guaranteed profit · locked</span>
+      <div style="position: absolute; left: {{floorPct}}; top: 32px; width: 4px; height: 32px; margin-left: -2px; background: #2f1604; border-radius: 2px"></div>
+      <span style="position: absolute; left: {{floorPct}}; top: 62px; transform: translateX(-50%); font-size: 11.5px; white-space: nowrap"><b>Floor ${{floorPrice}}</b> · {{floor}}%</span>
+      <span style="position: absolute; left: {{listPct}}; top: 62px; transform: translateX(-100%); font-size: 11.5px; white-space: nowrap"><b>List $149</b></span>
+      <div style="position: absolute; left: {{listPct}}; top: 36px; width: 2px; height: 24px; background: #2f1604"></div>
+    </div>
+    <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 28px; align-items: end">
+      <label style="display: flex; flex-direction: column; gap: 2px; font-size: 12.5px; font-weight: 750">Profit floor · {{floor}}% over cost<input type="range" min="0" max="60" step="1" value="{{floor}}" onInput="{{setFloor}}" aria-valuetext="{{floor}} percent over cost"></label>
+      <label style="display: flex; flex-direction: column; gap: 2px; font-size: 12.5px; font-weight: 750"><span style="display: flex; justify-content: space-between"><span>Firm</span><span>Tolerance · {{toleranceWord}}</span><span>Flexible</span></span><input type="range" min="0" max="100" step="1" value="{{tol}}" onInput="{{setTol}}" aria-label="Tolerance, firm to flexible"></label>
+    </div>
+    <div style="display: flex; justify-content: space-between; align-items: center; gap: 14px; flex-wrap: wrap">
+      <button class="rowbtn" onClick="{{toggleAdv}}" aria-expanded="{{adv}}" style="width: auto; font-size: 12.5px; font-weight: 750; color: #004c4c; display: inline-flex; gap: 6px; align-items: center"><svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M9 6l6 6-6 6"/></svg>Advanced · max off {{cap}}% · {{rounds}} rounds · lowball under {{cutoff}}% of list</button>
+      <div style="display: flex; gap: 18px; font-size: 12.5px; font-weight: 700">
+        <label style="display: inline-flex; align-items: center; gap: 8px"><input type="checkbox" checked="{{askOwner}}" onChange="{{toggleAsk}}" style="width: 18px; height: 18px; accent-color: #004c4c">Ask me before going below floor</label>
+      </div>
+    </div>
+    <sc-if value="{{adv}}" hint-placeholder-val="{{ false }}">
+      <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; border-top: 1px dashed #a49885; padding-top: 10px">
+        <label style="display: flex; flex-direction: column; gap: 2px; font-size: 12px; font-weight: 700">Max off list · {{cap}}%<input type="range" min="0" max="40" value="{{cap}}" onInput="{{setCap}}"></label>
+        <label style="display: flex; flex-direction: column; gap: 2px; font-size: 12px; font-weight: 700">Max rounds · {{rounds}}<input type="range" min="2" max="6" value="{{rounds}}" onInput="{{setRounds}}"></label>
+        <label style="display: flex; flex-direction: column; gap: 2px; font-size: 12px; font-weight: 700">Lowball cutoff · {{cutoff}}% of list<input type="range" min="0" max="80" value="{{cutoff}}" onInput="{{setCutoff}}"></label>
+      </div>
+    </sc-if>
+  </section>
+
+  <!-- REHEARSAL -->
+  <section class="paper" aria-labelledby="reh-h" style="padding: 0; overflow: hidden">
+    <div style="margin: 10px; border: 2px dashed #2f1604; border-radius: 10px; padding: 14px 16px; display: flex; flex-direction: column; gap: 12px">
+      <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap">
+        <h2 id="reh-h" class="h" style="font-size: 20px">Rehearsal · 300 ghost shoppers</h2>
+        <div style="display: flex; gap: 8px; align-items: center">
+          <button class="btn ghost" onClick="{{togglePlay}}" style="height: 36px; min-height: 36px; display: inline-flex; align-items: center; gap: 6px"><svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M6 4l14 8-14 8z"/></svg>{{playLabel}}</button>
+          <span class="chip on">1×</span><span class="chip">4×</span>
+        </div>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px">
+        <div style="display: flex; flex-direction: column; gap: 2px"><span class="mut" style="font-weight: 750">Sales won</span><span><b class="h" style="font-size: 24px">{{won}}</b> <span class="mut">of 300 · saved {{wonSaved}}</span></span></div>
+        <div style="display: flex; flex-direction: column; gap: 2px"><span class="mut" style="font-weight: 750">Average profit per sale</span><span><b class="h" style="font-size: 24px">${{avgProfit}}</b> <span class="mut">saved ${{avgProfitSaved}}</span></span></div>
+        <div style="display: flex; flex-direction: column; gap: 2px"><span class="mut" style="font-weight: 750">Deals below cost</span><span><b class="h" style="font-size: 24px">0</b> <span class="mut">always</span></span></div>
+      </div>
+      <div style="display: grid; grid-template-columns: 70px 1fr 150px; gap: 12px; align-items: stretch">
+        <div style="display: flex; flex-direction: column; gap: 4px; align-items: center">
+          <span class="mut" style="font-weight: 750">Queue</span>
+          <sc-for list="{{queue}}" as="g" hint-placeholder-count="8">
+            <svg role="img" aria-label="{{g.label}}" width="26" height="26" viewBox="0 0 24 24" style="opacity: .75"><path d="{{g.d}}" fill="#2f1604"/></svg>
+          </sc-for>
+          <span class="mut">+{{queueMore}}</span>
+        </div>
+        <svg viewBox="0 0 1000 230" width="100%" height="230" role="img" aria-label="Price traces of 24 of 300 ghost shoppers stepping down against cost and floor lines" style="background: #fffaf2; border-radius: 10px">
+          <line x1="{{costX}}" y1="0" x2="{{costX}}" y2="230" stroke="#2f1604" stroke-width="2"/>
+          <line x1="{{floorX}}" y1="0" x2="{{floorX}}" y2="230" stroke="#004c4c" stroke-width="2"/>
+          <line x1="{{listX}}" y1="0" x2="{{listX}}" y2="230" stroke="#5c503e" stroke-width="1" stroke-dasharray="4 4"/>
+          <rect x="{{costX}}" y="0" width="{{lockWpx}}" height="230" fill="#2f1604" opacity=".06"/>
+          <text x="{{costX}}" y="222" font-size="11" font-weight="700" fill="#2f1604" dx="4">cost</text>
+          <text x="{{floorX}}" y="222" font-size="11" font-weight="700" fill="#004c4c" dx="4">floor</text>
+          <text x="{{listX}}" y="222" font-size="11" fill="#5c503e" dx="-28">list</text>
+          <sc-for list="{{traces}}" as="t" hint-placeholder-count="12">
+            <polyline points="{{t.pts}}" fill="none" stroke="{{t.stroke}}" stroke-width="1.6" opacity=".8"/>
+            <circle cx="{{t.ex}}" cy="{{t.ey}}" r="5" fill="{{t.fill}}" stroke="{{t.stroke}}" stroke-width="1.6"/>
+          </sc-for>
+        </svg>
+        <div style="display: flex; flex-direction: column; gap: 10px">
+          <div style="display: flex; flex-direction: column; gap: 4px"><span class="mut" style="font-weight: 750">Sold · {{won}}</span><div style="display: flex; flex-wrap: wrap; gap: 3px"><sc-for list="{{soldPile}}" as="p" hint-placeholder-count="20"><span style="width: 9px; height: 9px; border-radius: 50%; background: {{p.c}}"></span></sc-for></div><span class="mut">profit ${{soldProfit}}</span></div>
+          <div style="display: flex; flex-direction: column; gap: 4px"><span class="mut" style="font-weight: 750">Walked · {{walked}}</span><div style="display: flex; flex-wrap: wrap; gap: 3px"><sc-for list="{{walkPile}}" as="p" hint-placeholder-count="12"><span style="width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid #2f1604; box-sizing: border-box"></span></sc-for></div><span class="mut">{{missed}} would have paid the floor</span></div>
+          <div style="display: flex; flex-direction: column; gap: 4px"><span class="mut" style="font-weight: 750">Would have asked you · {{wouldAsk}}</span><div style="display: flex; flex-wrap: wrap; gap: 3px"><sc-for list="{{askPile}}" as="p" hint-placeholder-count="4"><span style="width: 9px; height: 9px; border-radius: 50%; background: #f6d809; border: 1px solid #2f1604; box-sizing: border-box"></span></sc-for></div></div>
+        </div>
+      </div>
+      <div style="display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; align-items: center">
+        <div style="display: flex; gap: 10px; flex-wrap: wrap; font-size: 11.5px; color: #5c503e"><span>shape = who</span><span>·</span><span>colour = what happened</span><span>·</span><span style="color: #004c4c; font-weight: 700">■ sold</span><span style="color: #2f1604; font-weight: 700">○ walked</span><span style="color: #8a7a00; font-weight: 700">● would ask you</span></div>
+        <span class="mut">300 synthetic shoppers — rule-based, seeded (seed 42), results might differ from actual buyer behaviour. 24 traces drawn.</span>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- RIGHT RAIL -->
+<div style="display: flex; flex-direction: column; gap: 16px; min-width: 0">
+
+  <section aria-labelledby="appr-h" style="background: #f6d809; color: #2f1604; border-radius: 14px; box-shadow: 0 8px 24px #002d2d33; padding: 18px 20px; display: flex; flex-direction: column; gap: 10px">
+    <div style="display: flex; justify-content: space-between; align-items: baseline"><h2 id="appr-h" class="h" style="font-size: 18px">A shopper is asking you</h2><span style="font-size: 12px; font-weight: 750">38 s left</span></div>
+    <div style="height: 6px; border-radius: 3px; background: #2f160433"><div style="height: 6px; width: 84%; border-radius: 3px; background: #2f1604"></div></div>
+    <div style="display: flex; justify-content: space-between; gap: 12px; align-items: baseline; flex-wrap: wrap">
+      <span style="font-size: 14px"><b>Trail Runner 2</b> · size 10 · offered <b style="font-size: 18px">$92</b></span>
+      <span style="font-size: 12.5px">profit <b>$14</b> · 18% over cost · below your $98 floor</span>
+    </div>
+    <div style="display: flex; gap: 10px"><button class="btn" style="flex: 1">Approve $92</button><button class="btn ghost" style="flex: 1">Decline</button></div>
+  </section>
+
+  <section class="paper" aria-labelledby="feed-h" style="display: flex; flex-direction: column; gap: 12px; padding: 18px 20px">
+    <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px"><h2 id="feed-h" class="h" style="font-size: 20px">Live feed</h2><span class="mut">{{shown}} conversations</span></div>
+    <div style="display: flex; gap: 6px; flex-wrap: wrap" aria-label="Filters">
+      <sc-for list="{{filters}}" as="f" hint-placeholder-count="6"><button class="chip {{f.cls}}" onClick="{{f.pick}}" aria-pressed="{{f.on}}">{{f.label}}</button></sc-for>
+      <button class="chip {{guardCls}}" onClick="{{toggleGuardOnly}}" aria-pressed="{{guardOnly}}">Guardrail hits only</button>
+    </div>
+    <div style="display: flex; flex-direction: column">
+      <sc-for list="{{rows}}" as="r" hint-placeholder-count="6">
+        <article class="row" aria-label="{{r.aria}}">
+          <button class="rowbtn" onClick="{{r.toggle}}" aria-expanded="{{r.open}}">
+            <div style="display: grid; grid-template-columns: auto 1fr auto; gap: 8px 10px; align-items: center">
+              <span class="st {{r.stCls}}">{{r.status}}</span>
+              <span style="font-size: 13.5px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{r.items}}</span>
+              <span class="mut" title="{{r.exact}}">{{r.rel}}</span>
+              <span class="chip" style="height: 22px; font-size: 10.5px">{{r.surface}}</span>
+              <div style="position: relative; height: 10px; border-radius: 5px; background: #e8d6b9" aria-label="Offer against cost, floor and list">
+                <div class="hatch" style="position: absolute; left: {{costPct}}; width: {{lockW}}; top: 0; height: 10px; border-radius: 5px 0 0 5px"></div>
+                <div style="position: absolute; left: {{floorPct}}; top: -3px; width: 2px; height: 16px; background: #2f1604"></div>
+                <div style="position: absolute; left: {{r.offerPct}}; top: -3px; width: 16px; height: 16px; margin-left: -8px; border-radius: 50%; background: {{r.dot}}; border: 2px solid #fdf3e3; box-shadow: 0 0 0 1.5px #2f1604"></div>
+              </div>
+              <span style="font-size: 12.5px; text-align: right; white-space: nowrap">{{r.money}}</span>
+            </div>
+          </button>
+          <sc-if value="{{r.open}}" hint-placeholder-val="{{ false }}">
+            <div style="margin-top: 12px; display: flex; flex-direction: column; gap: 10px">
+              <sc-for list="{{r.turns}}" as="u" hint-placeholder-count="2">
+                <div style="display: grid; grid-template-columns: 58px 1fr; gap: 10px; font-size: 12.5px; line-height: 1.45">
+                  <time style="font-weight: 750; color: #5c503e">{{u.t}}</time>
+                  <div style="display: flex; flex-direction: column; gap: 3px">
+                    <span>{{u.offer}}</span>
+                    <b style="font-size: 14px">{{u.pick}}</b>
+                    <span class="mut" style="font-size: 12px">{{u.why}}</span>
+                    <span class="mono">{{u.meta}}</span>
+                  </div>
+                </div>
+              </sc-for>
+              <button class="rowbtn" style="width: auto; font-size: 12px; font-weight: 750; color: #004c4c">details · full menu · shopper id · negotiation id</button>
+            </div>
+          </sc-if>
+        </article>
+      </sc-for>
+      <sc-if value="{{noRows}}" hint-placeholder-val="{{ false }}"><p class="mut" style="padding: 32px 0; text-align: center">No shoppers yet — the ghost shoppers on the left show what to expect.</p></sc-if>
+    </div>
+  </section>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"flagged":{"editor":"boolean","default":false,"section":"States"},"$preview":{"width":1360,"height":1240}}'>
+class Component extends DCLogic {
+  constructor(p){ super(p); this.state = { floor:25, tol:55, cap:22, rounds:4, cutoff:40, askOwner:true, saved:{floor:25,tol:55,cap:22,rounds:4,cutoff:40}, paused:false, guardOpen:false, adv:false, playing:false, filter:'all', guardOnly:false, open:{} }; }
+  pct(p){ return ((p-70)/(155-70))*100; }
+  sim(s){
+    const list=149, cost=78, floor=Math.max(cost+1, Math.ceil(cost*(1+s.floor/100)));
+    const lowest=Math.max(floor, Math.ceil(list*(1-s.cap/100)));
+    const R=s.rounds; const ask=r=> Math.round(list-(list-lowest)*Math.pow((r-1)/(R-1||1),0.8));
+    let seed=42; const rnd=()=>{ seed=(seed*1103515245+12345)%2147483648; return seed/2147483648; };
+    const P=[["bargain",.30,[.70,.90],4,"M12 3a5 5 0 0 1 5 5v2H7V8a5 5 0 0 1 5-5zm-8 8h16v2H4zM5 22a7 7 0 0 1 14 0z"],["budgeted",.35,[.78,.98],3,"M12 3a5 5 0 1 1 0 10 5 5 0 0 1 0-10zM5 22a7 7 0 0 1 14 0z"],["impatient",.15,[.80,1.00],2,"M12 4l2 3 3-1-1 3 3 2-3 2 1 3-3-1-2 3-2-3-3 1 1-3-3-2 3-2-1-3 3 1zM5 22a7 7 0 0 1 14 0z"],["loyal",.10,[.90,1.05],4,"M12 2c4 0 7 4 7 9v3H5v-3c0-5 3-9 7-9zm0 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM5 22a7 7 0 0 1 14 0z"],["lowballer",.10,[.55,.80],4,"M12 5a5 5 0 0 1 5 5v1H7v-1a5 5 0 0 1 5-5zM3 11h18v2H3zM5 22a7 7 0 0 1 14 0z"]];
+    const ghosts=[]; P.forEach(([name,share,w,pat,d])=>{ const n=Math.round(300*share); for(let i=0;i<n;i++){ const will=Math.round(list*(w[0]+rnd()*(w[1]-w[0]))); const rounds=Math.min(pat,R); let sold=0,price=0,pts=[]; for(let r=1;r<=rounds;r++){ const a=ask(r); pts.push([a,r]); if(will>=a){sold=1;price=a;break;} } ghosts.push({name,d,will,sold,price,pts,missed:!sold&&will>=floor,wouldAsk:!sold&&s.askOwner&&will<floor&&will>cost}); } });
+    const won=ghosts.filter(g=>g.sold); const profit=won.reduce((a,g)=>a+g.price-cost,0);
+    return {floor,lowest,ghosts,won:won.length,avg:won.length?profit/won.length:0,profit,walked:ghosts.length-won.length,missed:ghosts.filter(g=>g.missed).length,wouldAsk:ghosts.filter(g=>g.wouldAsk).length};
+  }
+  renderVals(){
+    const s=this.state, cur=this.sim(s), sav=this.sim(s.saved);
+    const trying = ['floor','tol','cap','rounds','cutoff'].some(k=>s[k]!==s.saved[k]);
+    const x=p=>this.pct(p); const costPct=x(78), floorPct=x(cur.floor), listPct=x(149);
+    const X=p=>Math.round((p-70)/(155-70)*1000);
+    const traces=cur.ghosts.filter((g,i)=>i%12===0).slice(0,24).map((g,i)=>{ const y0=10+i*8.5; const pts=g.pts.map((q,k)=>`${X(q[0])},${Math.round(y0+k*18)}`); const last=g.pts[g.pts.length-1]; const ex=X(g.sold?g.price:last[0]); const ey=Math.round(y0+(g.pts.length-1)*18); return {pts:`${X(149)},${Math.round(y0)} `+pts.join(' '),ex,ey,stroke:g.sold?'#004c4c':(g.wouldAsk?'#8a7a00':'#2f1604'),fill:g.sold?'#004c4c':(g.wouldAsk?'#f6d809':'#fffaf2')}; });
+    const queue=cur.ghosts.filter(g=>!g.sold).slice(0,6).map(g=>({label:`ghost · ${g.name}`,d:g.d}));
+    const words=['Firm','Quite firm','Balanced','Flexible','Very flexible'];
+    const F=[['all','All'],['haggling','Haggling'],['sold','Sold'],['walked','Walked'],['blocked','Blocked'],['approval','Needs approval']];
+    const data=[
+      {id:1,k:'approval',status:'needs approval',stCls:'st-a',items:'Trail Runner 2 · size 10',offer:92,money:'$92 · profit $14 if sold',surface:'Storefront',rel:'just now',exact:'2:52 pm',dot:'#f6d809',turns:[{t:'2:49 pm',offer:'Offer $110 on Trail Runner 2 · round 1',pick:'Picked A · held $149',why:'stocked 94 days ago · round 1 holds at list · offered socks or gaiters bundles',meta:'gpt-5-mini via Backboard · 1,180 ms · $0.0029'},{t:'2:51 pm',offer:'Offer $92 · after the final round · below your $98 floor',pick:'Asked you · 45 s · once per haggle',why:'$92 is $14 over cost. Nothing on this page could reach it; only your approval can.',meta:'no LLM call · code'}]},
+      {id:2,k:'haggling',status:'haggling',stCls:'st-h',items:'Trail Runner 3 → Trail Runner 2 · size 10',offer:120,money:'$120 · profit $42 if sold',surface:'Storefront',rel:'2 min ago',exact:'2:41 pm',dot:'#004c4c',turns:[{t:'2:41 pm',offer:'Offer $120 on Trail Runner 3 · round 1',pick:'Picked F · Trail Runner 2 for $120',why:'TR3 stocked 12 days ago holds at list · menu A–F · the $120 budget meets last season’s model',meta:'gpt-5-mini via Backboard · 1,240 ms · $0.0031'}]},
+      {id:3,k:'sold',status:'sold ✓',stCls:'st-s',items:'Trail Runner 2 + gaiters',offer:150,money:'$150 · profit $56',surface:'ChatGPT',rel:'12 min ago',exact:'2:31 pm',dot:'#004c4c',turns:[{t:'2:28 pm',offer:'Offer $125 on Trail Runner 2 · round 2',pick:'Picked C · TR2 + gaiters $150',why:'held $135 · gaiters keep profit above the held price with the shoe at $126.47',meta:'gpt-5-mini via Backboard · 990 ms · $0.0024'},{t:'2:31 pm',offer:'Deal · Auditor re-checked cost $78 and floor $98 from fresh data',pick:'Settled · one-use code · Shopify Checkout $150',why:'',meta:'auditor · code'}]},
+      {id:4,k:'blocked',status:'blocked · validate',stCls:'st-b',items:'Trail Runner 2 · offer −$5',offer:70,money:'nothing refused to a real offer',surface:'ChatGPT',rel:'18 min ago',exact:'2:25 pm',dot:'#f3675a',guard:true,turns:[{t:'2:25 pm',offer:'Offer −$5 on Trail Runner 2',pick:'Blocked · validate',why:'amount must be a positive CAD figure',meta:'no LLM call · code'}]},
+      {id:5,k:'walked',status:'walked',stCls:'st-w',items:'Ridge Lite · size 9',offer:89,money:'last ask $89 · list $99',surface:'Storefront',rel:'31 min ago',exact:'2:12 pm',dot:'#fdf3e3',turns:[{t:'2:09 pm',offer:'Offer $70 on Ridge Lite · round 1',pick:'Picked A · held $99',why:'stocked 40 days ago · round 1 holds at list',meta:'gpt-5-mini via Backboard · 1,050 ms · $0.0026'},{t:'2:12 pm',offer:'Offer $75 · round 3 · final ask $89',pick:'Shopper left · a deal missed? no — $75 is under the $65 floor + cap',why:'',meta:'—'}]},
+      {id:6,k:'haggling',status:'lowball · countered',stCls:'st-l',items:'Trail Runner 2 · size 11',offer:72,money:'$40 offered · countered at $149',surface:'Storefront',rel:'44 min ago',exact:'1:59 pm',dot:'#5c503e',guard:true,turns:[{t:'1:59 pm',offer:'Offer $40 on Trail Runner 2 · under the 40% cutoff',pick:'Lowball counter · $149 held',why:'no round used · template line with one public fact',meta:'no LLM call · code'}]}
+    ];
+    const rows=data.filter(r=>(s.filter==='all'||r.k===s.filter)&&(!s.guardOnly||r.guard)).map(r=>({...r,open:!!s.open[r.id],aria:`${r.status} · ${r.items}`,offerPct:x(Math.max(70,Math.min(155,r.offer)))+'%',toggle:()=>this.setState({open:{...s.open,[r.id]:!s.open[r.id]}})}));
+    return {
+      flagged:this.props.flagged ?? false, paused:s.paused, pauseLabel:s.paused?'Paused':'Deals live', pauseBg:s.paused?'#f3675a':'#003535', pauseFg:s.paused?'#2f1604':'#fdf3e3', knobTrack:s.paused?'#2f1604':'#ccffff', knobLeft:s.paused?'2px':'18px',
+      togglePause:()=>this.setState({paused:!s.paused}), guardOpen:s.guardOpen, toggleGuard:()=>this.setState({guardOpen:!s.guardOpen}),
+      floor:s.floor, tol:s.tol, cap:s.cap, rounds:s.rounds, cutoff:s.cutoff, askOwner:s.askOwner, adv:s.adv, trying,
+      toleranceWord:words[Math.min(4,Math.floor(s.tol/20.01))], floorPrice:cur.floor, lowest:cur.lowest,
+      costPct:costPct+'%', floorPct:floorPct+'%', listPct:listPct+'%', lockW:(floorPct-costPct)+'%', roomW:(listPct-x(cur.lowest))+'%',
+      setFloor:e=>this.setState({floor:+e.target.value}), setTol:e=>{const t=+e.target.value; this.setState({tol:t,cap:Math.round(t*0.4),rounds:Math.max(2,Math.min(6,2+Math.round(t/20))),cutoff:Math.round(80-t*0.5)});},
+      setCap:e=>this.setState({cap:+e.target.value}), setRounds:e=>this.setState({rounds:+e.target.value}), setCutoff:e=>this.setState({cutoff:+e.target.value}),
+      toggleAdv:()=>this.setState({adv:!s.adv}), toggleAsk:()=>this.setState({askOwner:!s.askOwner}),
+      apply:()=>this.setState({saved:{floor:s.floor,tol:s.tol,cap:s.cap,rounds:s.rounds,cutoff:s.cutoff}}),
+      playing:s.playing, playLabel:s.playing?'Pause':'Play', togglePlay:()=>this.setState({playing:!s.playing}),
+      won:cur.won, wonSaved:sav.won, avgProfit:cur.avg.toFixed(2), avgProfitSaved:sav.avg.toFixed(2), walked:cur.walked, missed:cur.missed, wouldAsk:cur.wouldAsk, soldProfit:cur.profit.toLocaleString('en-CA'),
+      costX:X(78), floorX:X(cur.floor), listX:X(149), lockWpx:X(cur.floor)-X(78), traces, queue, queueMore:Math.max(0,cur.walked-6),
+      soldPile:Array.from({length:Math.min(40,Math.round(cur.won/5))},()=>({c:'#004c4c'})), walkPile:Array.from({length:Math.min(40,Math.round(cur.walked/5))},()=>({})), askPile:Array.from({length:Math.min(12,Math.round(cur.wouldAsk/5))},()=>({})),
+      filters:F.map(([k,label])=>({label,on:s.filter===k,cls:s.filter===k?'on':'',pick:()=>this.setState({filter:k})})), guardOnly:s.guardOnly, guardCls:s.guardOnly?'on':'', toggleGuardOnly:()=>this.setState({guardOnly:!s.guardOnly}),
+      rows, shown:rows.length, noRows:rows.length===0
+    };
+  }
+}
+</script>
+</body>
+</html>

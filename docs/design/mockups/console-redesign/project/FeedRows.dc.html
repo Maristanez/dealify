@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Live feed — conversation rows and status chips</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&display=swap">
+<style>
+@font-face{font-family:Satoshi;src:url(/_blob/b38898025e0cf8d36b5808d3bcbae6a9) format("woff2");font-weight:300 900;font-display:swap}
+body{margin:0;background:#004c4c;font-family:Satoshi,system-ui,sans-serif;color:#2f1604;font-variant-numeric:tabular-nums}
+a{color:#004c4c}a:hover{color:#002d2d}
+.h{font-family:Fredoka,sans-serif;font-weight:550;margin:0}
+.mut{color:#5c503e;font-size:12px}
+.st{display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 9px;border-radius:999px;font-size:11.5px;font-weight:750;white-space:nowrap}
+.chip{display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:999px;font-size:10.5px;font-weight:700;border:1.5px solid #2f1604}
+.hatch{background:repeating-linear-gradient(135deg,#2f1604 0 2px,#e8d6b9 2px 7px)}
+.mono{font-family:ui-monospace,Menlo,monospace;font-size:10.5px;color:#5c503e}
+.n{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#2f1604;color:#fdf3e3;font-size:11px;font-weight:800;flex:none}
+*:focus-visible{outline:3px solid #004c4c;outline-offset:3px}
+</style>
+</helmet>
+<div style="width: 620px; height: 960px; box-sizing: border-box; padding: 20px; display: flex; flex-direction: column; gap: 12px; color: #fdf3e3">
+  <h1 class="h" style="font-size: 16px; color: #ccffff">The live feed · the unit is a conversation, not an event</h1>
+
+  <section style="background: #fdf3e3; color: #2f1604; border-radius: 14px; box-shadow: 0 8px 24px #002d2d33; padding: 16px 18px; display: flex; flex-direction: column; gap: 10px">
+    <h2 class="h" style="font-size: 15px">Status chips · Semantic Accent Rule · no green, no new colours</h2>
+    <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center">
+      <span class="st" style="background: #004c4c; color: #fdf3e3">haggling</span>
+      <span class="st" style="background: #004c4c; color: #fdf3e3">sold <svg aria-hidden="true" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5"><path d="M4 12l5 5L20 6"/></svg></span>
+      <span class="st" style="border: 1.5px solid #2f1604">walked</span>
+      <span class="st" style="background: #f6d809">needs approval</span>
+      <span class="st" style="background: #f3675a">blocked · check</span>
+      <span class="st" style="border: 1.5px solid #5c503e; color: #5c503e">lowball · countered</span>
+    </div>
+    <span class="mut">Sun = only the owner's decision. Coral = only blocked (naming one layer: validate · engine · check · auditor) or PAUSE. A lowball counter is neutral: nothing was refused.</span>
+  </section>
+
+  <section style="background: #fdf3e3; color: #2f1604; border-radius: 14px; box-shadow: 0 8px 24px #002d2d33; padding: 16px 18px; display: flex; flex-direction: column; gap: 6px">
+    <h2 class="h" style="font-size: 15px; margin-bottom: 6px">Collapsed row · everything at a glance</h2>
+    <article style="position: relative; padding: 12px 4px; border-top: 1px dashed #a49885">
+      <div style="display: grid; grid-template-columns: auto 1fr auto; gap: 8px 10px; align-items: center">
+        <span class="st" style="background: #004c4c; color: #fdf3e3">haggling</span>
+        <span style="font-size: 13.5px; font-weight: 700">Trail Runner 3 → Trail Runner 2 · size 10</span>
+        <span class="mut" title="2:41 pm">2 min ago</span>
+        <span class="chip">Storefront</span>
+        <div style="position: relative; height: 10px; border-radius: 5px; background: #e8d6b9">
+          <div class="hatch" style="position: absolute; left: 9.4%; width: 23.5%; top: 0; height: 10px; border-radius: 5px 0 0 5px"></div>
+          <div style="position: absolute; left: 32.9%; top: -3px; width: 2px; height: 16px; background: #2f1604"></div>
+          <div style="position: absolute; left: 58.8%; top: -3px; width: 16px; height: 16px; margin-left: -8px; border-radius: 50%; background: #004c4c; border: 2px solid #fdf3e3; box-shadow: 0 0 0 1.5px #2f1604"></div>
+        </div>
+        <span style="font-size: 12.5px; text-align: right; white-space: nowrap">$120 · profit $42 if sold</span>
+      </div>
+      <span class="n" style="position: absolute; left: -28px; top: 10px">1</span>
+      <span class="n" style="position: absolute; right: -28px; top: 10px">3</span>
+      <span class="n" style="position: absolute; left: 44%; top: 46px">2</span>
+    </article>
+    <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; font-size: 11.5px; line-height: 1.4; color: #5c503e; padding-top: 6px">
+      <span><b style="color: #2f1604">1 · Status</b> leads. The item(s) follow; an arrow marks a something-else swap.</span>
+      <span><b style="color: #2f1604">2 · Mini-bar</b> is the same Cost–Floor–List track as the instrument. The dot is the latest offer.</span>
+      <span><b style="color: #2f1604">3 · Time</b> is relative; the exact sent time sits in the hover title.</span>
+    </div>
+  </section>
+
+  <section style="background: #fdf3e3; color: #2f1604; border-radius: 14px; box-shadow: 0 8px 24px #002d2d33; padding: 16px 18px; display: flex; flex-direction: column; gap: 6px">
+    <h2 class="h" style="font-size: 15px; margin-bottom: 6px">Expanded, inline · a turn timeline</h2>
+    <article style="padding: 12px 4px; border-top: 1px dashed #a49885; display: flex; flex-direction: column; gap: 12px">
+      <div style="display: grid; grid-template-columns: auto 1fr auto; gap: 8px 10px; align-items: center">
+        <span class="st" style="background: #004c4c; color: #fdf3e3">sold <svg aria-hidden="true" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5"><path d="M4 12l5 5L20 6"/></svg></span>
+        <span style="font-size: 13.5px; font-weight: 700">Trail Runner 2 + gaiters</span>
+        <span class="mut" title="2:31 pm">12 min ago</span>
+        <span class="chip">ChatGPT</span>
+        <div style="position: relative; height: 10px; border-radius: 5px; background: #e8d6b9">
+          <div class="hatch" style="position: absolute; left: 9.4%; width: 23.5%; top: 0; height: 10px; border-radius: 5px 0 0 5px"></div>
+          <div style="position: absolute; left: 32.9%; top: -3px; width: 2px; height: 16px; background: #2f1604"></div>
+          <div style="position: absolute; left: 94%; top: -3px; width: 16px; height: 16px; margin-left: -8px; border-radius: 50%; background: #004c4c; border: 2px solid #fdf3e3; box-shadow: 0 0 0 1.5px #2f1604"></div>
+        </div>
+        <span style="font-size: 12.5px; text-align: right; white-space: nowrap">$150 · profit $56</span>
+      </div>
+      <div style="display: grid; grid-template-columns: 58px 1fr; gap: 10px; font-size: 12.5px; line-height: 1.45">
+        <time style="font-weight: 750; color: #5c503e">2:26 pm</time>
+        <div style="display: flex; flex-direction: column; gap: 3px"><span>Offer $100 on Trail Runner 2 · round 1</span><b style="font-size: 14px">Picked A · held $149</b><span class="mut">stocked 94 days ago · round 1 holds at list · menu A–D</span><span class="mono">gpt-5-mini via Backboard · 1,120 ms · $0.0027</span></div>
+        <time style="font-weight: 750; color: #5c503e">2:28 pm</time>
+        <div style="display: flex; flex-direction: column; gap: 3px"><span>Offer $125 · round 2 · "I'll take gaiters too"</span><b style="font-size: 14px">Picked C · TR2 + gaiters $150</b><span class="mut">held $135 · the gaiters bundle keeps profit above the held price with the shoe at $126.47 · memory: "runs muddy trails"</span><span class="mono">gpt-5-mini via Backboard · 990 ms · $0.0024</span></div>
+        <time style="font-weight: 750; color: #5c503e">2:31 pm</time>
+        <div style="display: flex; flex-direction: column; gap: 3px"><span>Deal · Auditor re-checked cost $78 and floor $98 from fresh data</span><b style="font-size: 14px">Settled · one-use code · Shopify Checkout $150</b><span class="mono">auditor · code · no LLM call</span></div>
+      </div>
+      <button style="all: unset; cursor: pointer; font-size: 12px; font-weight: 750; color: #004c4c; display: inline-flex; align-items: center; gap: 6px"><svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M9 6l6 6-6 6"/></svg>details · full menu · shopper shp_chatgpt_b31c · negotiation neg_01J8Q42K9P</button>
+    </article>
+    <span class="mut">Each turn leads with its exact sent time (ConsoleEvent.at), then offer, pick, reasoning, and a quiet monospace footer of model · ms · cost. The full menu and ids sit behind a per-turn details toggle.</span>
+  </section>
+
+  <section style="background: #fdf3e3; color: #2f1604; border-radius: 14px; box-shadow: 0 8px 24px #002d2d33; padding: 14px 18px; display: flex; flex-direction: column; gap: 8px">
+    <h2 class="h" style="font-size: 15px">Filters · chips above the list</h2>
+    <div style="display: flex; gap: 6px; flex-wrap: wrap">
+      <span class="chip" style="height: 26px; font-size: 12px; background: #004c4c; color: #fdf3e3; border-color: #004c4c">All</span><span class="chip" style="height: 26px; font-size: 12px">Haggling</span><span class="chip" style="height: 26px; font-size: 12px">Sold</span><span class="chip" style="height: 26px; font-size: 12px">Walked</span><span class="chip" style="height: 26px; font-size: 12px">Blocked</span><span class="chip" style="height: 26px; font-size: 12px">Needs approval</span><span class="chip" style="height: 26px; font-size: 12px">Storefront</span><span class="chip" style="height: 26px; font-size: 12px">ChatGPT</span><span class="chip" style="height: 26px; font-size: 12px">Guardrail hits only</span>
+    </div>
+    <span class="mut">Out: a model filter (debug concern) and reason-label filtering (needs a contract change).</span>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":620,"height":960}}'>
+class Component extends DCLogic { renderVals(){ return {}; } }
+</script>
+</body>
+</html>

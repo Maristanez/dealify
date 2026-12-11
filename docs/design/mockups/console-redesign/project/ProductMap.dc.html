@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Product map — where the Console sits</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&display=swap">
+<style>
+@font-face{font-family:Satoshi;src:url(/_blob/b38898025e0cf8d36b5808d3bcbae6a9) format("woff2");font-weight:300 900;font-display:swap}
+body{margin:0;background:#004c4c;font-family:Satoshi,system-ui,sans-serif;color:#2f1604;font-variant-numeric:tabular-nums}
+a{color:#004c4c}a:hover{color:#002d2d}
+.h{font-family:Fredoka,sans-serif;font-weight:550;margin:0}
+.mut{color:#5c503e;font-size:11.5px;line-height:1.4}
+.card{background:#fdf3e3;border-radius:12px;box-shadow:0 8px 24px #002d2d33;padding:12px 14px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.who{display:inline-flex;align-items:center;height:20px;padding:0 8px;border-radius:999px;font-size:10.5px;font-weight:750;border:1.5px solid #2f1604;align-self:flex-start}
+.step{background:#fffaf2;border:1.5px solid #a49885;border-radius:10px;padding:8px 10px;display:flex;flex-direction:column;gap:3px;min-width:0}
+.code{background:#004c4c;color:#fdf3e3;border-color:#004c4c}
+.llm{background:#ccffff;color:#004c4c;border-color:#004c4c}
+.cap{color:#ccffff;font-size:12px;font-weight:700}
+</style>
+</helmet>
+<div style="width: 1360px; height: 600px; box-sizing: border-box; padding: 20px 24px; display: flex; flex-direction: column; gap: 12px">
+  <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px"><h1 class="h" style="font-size: 18px; color: #fdf3e3">The Bazaar in one screen · the Console is the owner's side of the counter</h1><span class="cap">PRODUCT.md §4 · SPEC §5.1 · invariants from AGENTS.md</span></div>
+
+  <div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px">
+    <section class="card"><span class="who">Shopper</span><h2 class="h" style="font-size: 15px">1 · The shopkeeper</h2><span class="mut">The store's deal agent. Reads the message, picks one deal from the menu, says one line. Answers product questions from store notes; remembers returning shoppers. Backboard LLM; memory never moves a price.</span></section>
+    <section class="card"><span class="who">Shopper</span><h2 class="h" style="font-size: 15px">2 · The offer card</h2><span class="mut">Drawn from the server's public card; the browser never makes a dollar figure. Items, list struck through, agreed total, badges, 15-min countdown, Deal. The only binding offer.</span></section>
+    <section class="card"><span class="who">Shopper</span><h2 class="h" style="font-size: 15px">3 · The surfaces</h2><span class="mut">Storefront (built): Trailhead's product pages with a shopkeeper sticker, text or voice. ChatGPT app (planned): the same haggle, same card. Every feed row carries a surface tag.</span></section>
+    <section class="card" style="outline: 3px solid #f6d809; outline-offset: 2px"><span class="who" style="background: #004c4c; color: #fdf3e3; border-color: #004c4c">Owner only</span><h2 class="h" style="font-size: 15px">4 · The Console ← this canvas</h2><span class="mut">One page behind Supabase login. Kept bar (real deals) · control instrument (floor + tolerance, preview then apply) · the rehearsal · conversations feed · Approve/Decline · PAUSE · guardrails badge.</span></section>
+    <section class="card"><span class="who" style="background: #004c4c; color: #fdf3e3; border-color: #004c4c">Owner only</span><h2 class="h" style="font-size: 15px">5 · The Gym</h2><span class="mut">300 rule-based, seeded ghost shoppers haggle against her rules, in the browser, on the real engine; plus a committed red-team of 20 scripted attacks. Lives inside the Console as the rehearsal.</span></section>
+  </div>
+
+  <section class="card" style="gap: 8px">
+    <div style="display: flex; justify-content: space-between; align-items: baseline"><h2 class="h" style="font-size: 15px">One shopper turn · the LLM picks from the menu; code writes the menu</h2><span class="mut"><b style="color: #004c4c">teal = code</b> · <b style="color: #004c4c; background: #ccffff; padding: 0 4px">sky = LLM</b></span></div>
+    <div style="display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 8px">
+      <div class="step llm"><b style="font-size: 12px">understand</b><span style="font-size: 11px">Backboard reads the message: offer, reason, intent</span></div>
+      <div class="step code"><b style="font-size: 12px">build the menu</b><span style="font-size: 11px">engine: cost, stock age, round, reason, owner settings → every deal above the floor</span></div>
+      <div class="step llm"><b style="font-size: 12px">choose + say</b><span style="font-size: 11px">Backboard picks one option and words it</span></div>
+      <div class="step code"><b style="font-size: 12px">check</b><span style="font-size: 11px">verifies the pick, every dollar, no private word; any failure → option A</span></div>
+      <div class="step code"><b style="font-size: 12px">public card</b><span style="font-size: 11px">stripped of menu, cost, floor, profit</span></div>
+      <div class="step code"><b style="font-size: 12px">Deal → Auditor</b><span style="font-size: 11px">re-checks cost and floor from fresh data</span></div>
+      <div class="step code"><b style="font-size: 12px">settle</b><span style="font-size: 11px">one-use code · Shopify Checkout at the agreed total</span></div>
+      <div class="step" style="border-style: dashed"><b style="font-size: 12px">→ Console</b><span style="font-size: 11px">every step lands as a turn in the conversation row, via SSE; a settle adds a kept-bar segment</span></div>
+    </div>
+  </section>
+
+  <div style="display: grid; grid-template-columns: 1.3fr 1fr; gap: 12px">
+    <section class="card">
+      <h2 class="h" style="font-size: 15px">Money rules the Console makes visible</h2>
+      <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px">
+        <div style="display: flex; flex-direction: column; gap: 3px"><b style="font-size: 12.5px">At or below cost</b><span class="mut">Never. No override exists. The hatched zone on every track; "deals below cost: 0" is pinned.</span></div>
+        <div style="display: flex; flex-direction: column; gap: 3px"><b style="font-size: 12.5px">Thin-margin zone · cost → floor</b><span class="mut">Only the owner can say yes: the sun Approve/Decline card, 45 s, once per haggle. Nothing on the instrument reaches here.</span></div>
+        <div style="display: flex; flex-direction: column; gap: 3px"><b style="font-size: 12.5px">At or above floor</b><span class="mut">The shopkeeper deals alone, inside the discount cap. The bracket on the track is this room.</span></div>
+      </div>
+    </section>
+    <section class="card">
+      <h2 class="h" style="font-size: 15px">Invariants this redesign keeps</h2>
+      <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 10px">
+        <span class="mut"><b style="color: #2f1604">1 · 2</b> No prompt sets a price; the engine bounds every figure. The instrument only edits Policy / PolicySettings.</span>
+        <span class="mut"><b style="color: #2f1604">3</b> Owner-only. No ghost, floor, cost or reasoning reaches a shopper surface.</span>
+        <span class="mut"><b style="color: #2f1604">4</b> The rehearsal calls the pure runLiveGym in the browser; ghost chats are composed from its result, no LLM.</span>
+        <span class="mut"><b style="color: #2f1604">§4.4</b> Real and simulated figures never share a number.</span>
+      </div>
+    </section>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1360,"height":600}}'>
+class Component extends DCLogic { renderVals(){ return {}; } }
+</script>
+</body>
+</html>

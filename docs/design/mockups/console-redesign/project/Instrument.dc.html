@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Control instrument — profit floor and tolerance</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&display=swap">
+<style>
+@font-face{font-family:Satoshi;src:url(/_blob/b38898025e0cf8d36b5808d3bcbae6a9) format("woff2");font-weight:300 900;font-display:swap}
+body{margin:0;background:#004c4c;font-family:Satoshi,system-ui,sans-serif;color:#2f1604;font-variant-numeric:tabular-nums}
+a{color:#004c4c}a:hover{color:#002d2d}
+.h{font-family:Fredoka,sans-serif;font-weight:550;margin:0}
+.hatch{background:repeating-linear-gradient(135deg,#2f1604 0 2px,#e8d6b9 2px 7px)}
+.n{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#2f1604;color:#fdf3e3;font-size:12px;font-weight:800;flex:none}
+input[type=range]{width:100%;accent-color:#004c4c;height:44px;margin:0}
+.btn{font:inherit;font-weight:700;min-height:44px;padding:0 16px;border-radius:8px;border:0;background:#004c4c;color:#fdf3e3;cursor:pointer}
+*:focus-visible{outline:3px solid #004c4c;outline-offset:3px}
+</style>
+</helmet>
+<div style="width: 900px; height: 580px; box-sizing: border-box; padding: 24px; display: grid; grid-template-columns: 1fr 250px; gap: 20px">
+  <section style="background: #fdf3e3; border-radius: 14px; box-shadow: 0 8px 24px #002d2d33; padding: 22px 24px; display: flex; flex-direction: column; gap: 14px">
+    <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px">
+      <h1 class="h" style="font-size: 20px">How far the shopkeeper may bend · Trail Runner 2</h1>
+      <span style="font-size: 12px; color: #5c503e">List $149 · cost $78 · 94 days</span>
+    </div>
+    <sc-if value="{{trying}}" hint-placeholder-val="{{ true }}">
+      <div style="background: #ccffff; color: #004c4c; border-radius: 8px; padding: 8px 12px; font-size: 13px; font-weight: 700; display: flex; justify-content: space-between; gap: 12px; align-items: center">
+        <span>Trying: floor {{floor}}% · {{word}}. Nothing live has changed.</span>
+        <button class="btn" onClick="{{apply}}" style="height: 36px; min-height: 36px">Apply to live shopkeeper</button>
+      </div>
+    </sc-if>
+    <div style="position: relative; height: 130px; margin-top: 10px">
+      <span class="n" style="position: absolute; left: -6px; top: 36px">1</span>
+      <span class="n" style="position: absolute; left: {{floorPct}}; top: -4px; transform: translateX(-50%)">2</span>
+      <span class="n" style="position: absolute; left: {{listPct}}; top: 64px; transform: translateX(-100%)">3</span>
+      <div style="position: absolute; left: 0; right: 0; top: 60px; height: 20px; border-radius: 10px; background: #e8d6b9"></div>
+      <div class="hatch" style="position: absolute; left: {{costPct}}; width: {{lockW}}; top: 60px; height: 20px; border-radius: 10px 0 0 10px"></div>
+      <div style="position: absolute; left: {{floorPct}}; width: {{roomW}}; top: 60px; height: 20px; background: #004c4c"></div>
+      <div style="position: absolute; left: {{floorPct}}; width: {{roomW}}; top: 34px; height: 18px; border: 2px solid #004c4c; border-bottom: 0; border-radius: 6px 6px 0 0"></div>
+      <span style="position: absolute; left: {{floorPct}}; width: {{roomW}}; top: 14px; text-align: center; font-size: 12px; font-weight: 750; color: #004c4c; white-space: nowrap">room to give away · to ${{lowest}}</span>
+      <div style="position: absolute; left: {{floorPct}}; top: 50px; width: 14px; height: 40px; margin-left: -7px; background: #2f1604; border-radius: 7px; border: 3px solid #fdf3e3; box-shadow: 0 2px 6px #2f160455"></div>
+      <span style="position: absolute; left: {{costPct}}; top: 88px; font-size: 12px"><b>Cost $78</b></span>
+      <span style="position: absolute; left: {{costPct}}; width: {{lockW}}; top: 108px; text-align: center; font-size: 11.5px; font-weight: 750; white-space: nowrap">your guaranteed profit · locked</span>
+      <span style="position: absolute; left: {{floorPct}}; top: 94px; transform: translateX(-50%); font-size: 12px; white-space: nowrap"><b>Floor ${{floorPrice}}</b> · {{floor}}%</span>
+      <div style="position: absolute; left: {{listPct}}; top: 56px; width: 2px; height: 28px; background: #2f1604"></div>
+      <span style="position: absolute; left: {{listPct}}; top: 88px; transform: translateX(-100%); font-size: 12px; white-space: nowrap"><b>List $149</b></span>
+    </div>
+    <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 28px; align-items: end">
+      <label style="display: flex; flex-direction: column; gap: 2px; font-size: 12.5px; font-weight: 750"><span style="display: flex; align-items: center; gap: 8px"><span class="n">4</span>Profit floor · {{floor}}% over cost</span><input type="range" min="0" max="60" step="1" value="{{floor}}" onInput="{{setFloor}}"></label>
+      <label style="display: flex; flex-direction: column; gap: 2px; font-size: 12.5px; font-weight: 750"><span style="display: flex; justify-content: space-between; align-items: center"><span>Firm</span><span style="display: flex; align-items: center; gap: 8px"><span class="n">5</span>Tolerance · {{word}}</span><span>Flexible</span></span><input type="range" min="0" max="100" step="1" value="{{tol}}" onInput="{{setTol}}" aria-label="Tolerance, firm to flexible"></label>
+    </div>
+    <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; font-size: 12.5px; font-weight: 750">
+      <span style="display: inline-flex; align-items: center; gap: 8px; color: #004c4c"><span class="n">6</span>Advanced · max off {{cap}}% · {{rounds}} rounds · lowball under {{cutoff}}% of list</span>
+      <label style="display: inline-flex; align-items: center; gap: 8px"><input type="checkbox" checked="{{ask}}" onChange="{{toggleAsk}}" style="width: 18px; height: 18px; accent-color: #004c4c"><span class="n">7</span>Ask me before going below floor</label>
+    </div>
+  </section>
+  <aside style="color: #fdf3e3; font-size: 12.5px; line-height: 1.45; display: flex; flex-direction: column; gap: 10px">
+    <h2 class="h" style="font-size: 16px; color: #ccffff">Why it's one track</h2>
+    <p style="margin: 0; display: flex; gap: 8px"><span class="n" style="background: #fdf3e3; color: #2f1604">1</span><span><b>Cost → Floor is locked.</b> Bark hatching. No control on this page reaches into it; below-floor deals exist only through the Approve card.</span></p>
+    <p style="margin: 0; display: flex; gap: 8px"><span class="n" style="background: #fdf3e3; color: #2f1604">2</span><span><b>Floor handle</b> drags 0–60 %. Also keyboard-operable via slider 4.</span></p>
+    <p style="margin: 0; display: flex; gap: 8px"><span class="n" style="background: #fdf3e3; color: #2f1604">3</span><span><b>List</b> is fixed. The bracket from the lowest price to list is the room the shopkeeper may give away; it can never cross the floor.</span></p>
+    <p style="margin: 0; display: flex; gap: 8px"><span class="n" style="background: #fdf3e3; color: #2f1604">5</span><span><b>Tolerance</b> is a standard slider, not a dial. One move drives discount cap, max rounds and lowball cutoff together.</span></p>
+    <p style="margin: 0; display: flex; gap: 8px"><span class="n" style="background: #fdf3e3; color: #2f1604">6</span><span><b>Advanced</b> discloses the three numbers inline for one-by-one edits.</span></p>
+    <p style="margin: 0; display: flex; gap: 8px"><span class="n" style="background: #fdf3e3; color: #2f1604">7</span><span><b>Preview, then apply.</b> Any move shows the sky "Trying" banner and re-runs the rehearsal. Live changes only on Apply.</span></p>
+    <p style="margin: 4px 0 0; color: #ccffff">Out: tone and firm-price toggles. Stored but unread (CR4, CR5); a toggle that does nothing is worse than none.</p>
+  </aside>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":900,"height":580}}'>
+class Component extends DCLogic {
+  constructor(p){ super(p); this.state={floor:30,tol:55,cap:22,rounds:4,cutoff:40,ask:true,saved:{floor:25,tol:55}}; }
+  renderVals(){
+    const s=this.state, x=p=>((p-70)/(155-70))*100;
+    const floorPrice=Math.max(79,Math.ceil(78*(1+s.floor/100))), lowest=Math.max(floorPrice,Math.ceil(149*(1-s.cap/100)));
+    const words=['Firm','Quite firm','Balanced','Flexible','Very flexible'];
+    return { floor:s.floor, tol:s.tol, cap:s.cap, rounds:s.rounds, cutoff:s.cutoff, ask:s.ask, floorPrice, lowest, word:words[Math.min(4,Math.floor(s.tol/20.01))],
+      trying:s.floor!==s.saved.floor||s.tol!==s.saved.tol,
+      costPct:x(78)+'%', floorPct:x(floorPrice)+'%', listPct:x(149)+'%', lockW:(x(floorPrice)-x(78))+'%', roomW:(x(149)-x(lowest))+'%',
+      setFloor:e=>this.setState({floor:+e.target.value}), setTol:e=>{const t=+e.target.value; this.setState({tol:t,cap:Math.round(t*0.4),rounds:Math.max(2,Math.min(6,2+Math.round(t/20))),cutoff:Math.round(80-t*0.5)});},
+      toggleAsk:()=>this.setState({ask:!s.ask}), apply:()=>this.setState({saved:{floor:s.floor,tol:s.tol}}) };
+  }
+}
+</script>
+</body>
+</html>

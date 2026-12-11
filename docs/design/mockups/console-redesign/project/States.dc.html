@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Edge states of the Console</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&display=swap">
+<style>
+@font-face{font-family:Satoshi;src:url(/_blob/b38898025e0cf8d36b5808d3bcbae6a9) format("woff2");font-weight:300 900;font-display:swap}
+body{margin:0;background:#004c4c;font-family:Satoshi,system-ui,sans-serif;color:#2f1604;font-variant-numeric:tabular-nums}
+a{color:#004c4c}a:hover{color:#002d2d}
+.h{font-family:Fredoka,sans-serif;font-weight:550;margin:0}
+.mut{color:#5c503e;font-size:12px}
+.card{background:#fdf3e3;border-radius:14px;box-shadow:0 8px 24px #002d2d33;padding:16px 18px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.cap{color:#ccffff;font-size:12px;font-weight:700}
+.hatch{background:repeating-linear-gradient(135deg,#2f1604 0 2px,#e8d6b9 2px 7px)}
+.chip{display:inline-flex;align-items:center;height:26px;padding:0 10px;border-radius:999px;font-size:12px;font-weight:750;white-space:nowrap}
+*:focus-visible{outline:3px solid #004c4c;outline-offset:3px}
+</style>
+</helmet>
+<div style="width: 1180px; height: 560px; box-sizing: border-box; padding: 20px; display: flex; flex-direction: column; gap: 12px">
+  <h1 class="h" style="font-size: 16px; color: #ccffff">Edge states · never dashes posing as numbers, never sample data</h1>
+  <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; flex: 1">
+
+    <div style="display: flex; flex-direction: column; gap: 6px">
+      <span class="cap">Zero real deals · kept bar</span>
+      <section class="card" style="flex: 1">
+        <div style="display: flex; justify-content: space-between; align-items: baseline"><h2 class="h" style="font-size: 17px">Kept, on 0 real deals</h2></div>
+        <div style="display: grid; grid-template-columns: 120px 1fr; gap: 8px 12px; align-items: center">
+          <span style="font-size: 12px; font-weight: 700">Shopkeeper gave away</span><div style="height: 30px; border-radius: 6px; border: 1.5px dashed #a49885"></div>
+          <span style="font-size: 12px; font-weight: 700; color: #a49885">A 20%-off banner would have</span><div style="height: 12px; border-radius: 4px; background: #e8d6b966"></div>
+        </div>
+        <span class="mut">No deals yet. The first checkout link adds the first segment.</span>
+        <span class="mut" style="margin-top: auto">Based on checkout links created. Payment is not confirmed.</span>
+      </section>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 6px">
+      <span class="cap">Empty feed · one quiet line, no illustration</span>
+      <section class="card" style="flex: 1">
+        <div style="display: flex; justify-content: space-between; align-items: baseline"><h2 class="h" style="font-size: 17px">Live feed</h2><span class="mut">0 conversations</span></div>
+        <div style="display: flex; gap: 6px; flex-wrap: wrap"><span class="chip" style="background: #004c4c; color: #fdf3e3">All</span><span class="chip" style="border: 1.5px solid #2f1604">Haggling</span><span class="chip" style="border: 1.5px solid #2f1604">Sold</span><span class="chip" style="border: 1.5px solid #2f1604">Walked</span></div>
+        <p class="mut" style="margin: auto 0; text-align: center; padding: 20px 0">No shoppers yet — the ghost shoppers on the left show what to expect.</p>
+      </section>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 6px">
+      <span class="cap">Paused · coral switch, strip over the feed, rehearsal still runs</span>
+      <section class="card" style="flex: 1; padding: 0; overflow: hidden">
+        <div style="background: #004c4c; color: #fdf3e3; padding: 10px 14px; display: flex; justify-content: space-between; align-items: center; gap: 10px">
+          <b style="font-family: Fredoka, sans-serif; font-size: 15px">Trailhead Co.</b>
+          <span style="display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 12px; border-radius: 8px; background: #f3675a; color: #2f1604; font-weight: 750; font-size: 13px"><span style="width: 30px; height: 16px; border-radius: 999px; background: #2f1604; position: relative; display: inline-block"><span style="position: absolute; top: 2px; left: 2px; width: 12px; height: 12px; border-radius: 50%; background: #fdf3e3"></span></span>Paused</span>
+        </div>
+        <div style="background: #f3675a; color: #2f1604; font-size: 12px; font-weight: 700; text-align: center; padding: 5px">Deals paused — shoppers see list price</div>
+        <div style="padding: 12px 14px; display: flex; flex-direction: column; gap: 8px">
+          <span class="mut">Live feed · rows keep arriving, every one at list</span>
+          <div style="height: 10px; border-radius: 5px; background: #e8d6b9; position: relative"><div class="hatch" style="position: absolute; left: 9%; width: 24%; height: 10px; border-radius: 5px 0 0 5px"></div><div style="position: absolute; left: 93%; top: -3px; width: 16px; height: 16px; margin-left: -8px; border-radius: 50%; background: #004c4c; border: 2px solid #fdf3e3; box-shadow: 0 0 0 1.5px #2f1604"></div></div>
+          <span class="mut">The rehearsal below keeps working so the owner can tune while paused.</span>
+        </div>
+      </section>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 6px">
+      <span class="cap">Firmest tolerance · the rehearsal shows the walkers, no softening</span>
+      <section class="card" style="flex: 1">
+        <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+          <div style="display: flex; flex-direction: column"><span class="mut" style="font-weight: 750">Sales won</span><span><b class="h" style="font-size: 22px">61</b> <span class="mut">of 300 · saved 206</span></span></div>
+          <div style="display: flex; flex-direction: column"><span class="mut" style="font-weight: 750">Avg profit / sale</span><span><b class="h" style="font-size: 22px">$70.10</b> <span class="mut">saved $43.10</span></span></div>
+          <div style="display: flex; flex-direction: column"><span class="mut" style="font-weight: 750">Below cost</span><span><b class="h" style="font-size: 22px">0</b></span></div>
+        </div>
+        <div style="display: flex; gap: 14px; align-items: flex-start">
+          <div style="display: flex; flex-direction: column; gap: 3px"><span class="mut" style="font-weight: 750">Sold · 61</span><div style="display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 3px; width: 70px"><span style="width: 9px; height: 9px; border-radius: 50%; background: #004c4c"></span><span style="width: 9px; height: 9px; border-radius: 50%; background: #004c4c"></span><span style="width: 9px; height: 9px; border-radius: 50%; background: #004c4c"></span><span style="width: 9px; height: 9px; border-radius: 50%; background: #004c4c"></span><span style="width: 9px; height: 9px; border-radius: 50%; background: #004c4c"></span><span style="width: 9px; height: 9px; border-radius: 50%; background: #004c4c"></span></div></div>
+          <div style="display: flex; flex-direction: column; gap: 3px; flex: 1"><span class="mut" style="font-weight: 750">Walked · 239 · 171 would have paid the floor</span><div style="display: flex; flex-wrap: wrap; gap: 3px"><span style="width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid #2f1604; box-sizing: border-box"></span><span style="width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid #2f1604; box-sizing: border-box"></span><span style="width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid #2f1604; box-sizing: border-box"></span><span style="width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid #2f1604; box-sizing: border-box"></span><span style="width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid #2f1604; box-sizing: border-box"></span><span style="width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid #2f1604; box-sizing: border-box"></span><span style="width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid #2f1604; box-sizing: border-box"></span><span style="width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid #2f1604; box-sizing: border-box"></span><span style="width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid #2f1604; box-sizing: border-box"></span><span style="width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid #2f1604; box-sizing: border-box"></span><span style="width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid #2f1604; box-sizing: border-box"></span><span style="width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid #2f1604; box-sizing: border-box"></span><span style="width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid #2f1604; box-sizing: border-box"></span><span style="width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid #2f1604; box-sizing: border-box"></span><span style="width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid #2f1604; box-sizing: border-box"></span><span style="width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid #2f1604; box-sizing: border-box"></span><span style="width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid #2f1604; box-sizing: border-box"></span><span style="width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid #2f1604; box-sizing: border-box"></span><span style="width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid #2f1604; box-sizing: border-box"></span><span style="width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid #2f1604; box-sizing: border-box"></span><span style="width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid #2f1604; box-sizing: border-box"></span><span style="width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid #2f1604; box-sizing: border-box"></span><span style="width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid #2f1604; box-sizing: border-box"></span><span style="width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid #2f1604; box-sizing: border-box"></span></div></div>
+        </div>
+        <span class="mut" style="margin-top: auto">Seeing who walks when she is firm is the trade-off the owner is here to understand. Figures illustrative.</span>
+      </section>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 6px">
+      <span class="cap">Flagged product · top-bar chip, absent otherwise</span>
+      <section class="card" style="flex: 1; padding: 0; overflow: hidden">
+        <div style="background: #004c4c; color: #fdf3e3; padding: 10px 14px; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap">
+          <b style="font-family: Fredoka, sans-serif; font-size: 15px">Trailhead Co.</b>
+          <span class="chip" style="background: #f3675a; color: #2f1604">1 product can't be negotiated · no cost set</span>
+        </div>
+        <div style="padding: 12px 14px; display: flex; flex-direction: column; gap: 8px">
+          <span style="font-size: 13px"><b>Trail gaiters</b> · <span style="color: #a2261a; font-weight: 700">missing cost — not open to offers</span></span>
+          <span style="font-size: 13px"><b>Cap</b> · <span style="color: #6b5a3a; font-weight: 700">no stock date — treated as new stock</span></span>
+          <span class="mut">Coral for missing cost, dull amber-brown for a missing stock date: distinct from approval sun. Set cost in Shopify admin to open the product.</span>
+        </div>
+      </section>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 6px">
+      <span class="cap">Kept is negative · the only other coral</span>
+      <section class="card" style="flex: 1">
+        <h2 class="h" style="font-size: 17px">Kept, on 3 real deals</h2>
+        <div style="display: grid; grid-template-columns: 120px 1fr; gap: 8px 12px; align-items: center">
+          <span style="font-size: 12px; font-weight: 700">Shopkeeper gave away</span>
+          <div style="position: relative; height: 30px"><div style="position: absolute; left: 0; top: 0; height: 30px; width: 100%; display: flex; gap: 2px"><div style="flex: 3; background: #004c4c; border-radius: 6px 0 0 6px"></div><div style="flex: 2; background: #004c4c"></div><div style="flex: 4; background: #004c4c; border-radius: 0 6px 6px 0"></div></div></div>
+          <span style="font-size: 12px; font-weight: 700; color: #5c503e">A 20%-off banner would have</span>
+          <div style="position: relative; height: 12px"><div style="height: 12px; width: 72%; border-radius: 4px; background: #e8d6b9"></div><div style="position: absolute; left: 72%; right: 0; top: -4px; height: 28px; border: 2px solid #f3675a; border-left: 0; border-radius: 0 6px 6px 0; display: grid; place-items: center"><b style="font-family: Fredoka, sans-serif; font-size: 14px; color: #a2261a; background: #fdf3e3; padding: 0 4px">−$38</b></div></div>
+        </div>
+        <span class="mut">Haggling gave away more than the banner would have on these deals. It says so; it is allowed to go coral.</span>
+      </section>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1180,"height":560}}'>
+class Component extends DCLogic { renderVals(){ return {}; } }
+</script>
+</body>
+</html>

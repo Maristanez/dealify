@@ -1,0 +1,113 @@
+{
+"v": 3,
+"createdOnFiles": {
+"v": 1,
+"at": "2026-12-11T06:40:00Z"
+},
+"title": "Bazaar Console redesign mockups",
+"launch": {
+"view": "canvas"
+},
+"pages": [],
+"boards": {
+"Main.dc.html": {
+"x": 0,
+"y": 0,
+"w": 1360,
+"h": 1240,
+"title": "Console — one viewport at 1360",
+"expand": "fill",
+"is_interactive": true
+},
+"Instrument.dc.html": {
+"x": 1440,
+"y": 0,
+"w": 900,
+"h": 580,
+"title": "Control instrument — annotated",
+"is_interactive": true
+},
+"RehearsalA.dc.html": {
+"x": 0,
+"y": 1600,
+"w": 900,
+"h": 660,
+"title": "Rehearsal — option A, chat beside traces"
+},
+"RehearsalB.dc.html": {
+"x": 980,
+"y": 1600,
+"w": 900,
+"h": 660,
+"title": "Rehearsal — option B, chat replaces queue"
+},
+"FeedRows.dc.html": {
+"x": 1960,
+"y": 1600,
+"w": 620,
+"h": 960,
+"title": "Live feed — row anatomy and chips"
+},
+"States.dc.html": {
+"x": 0,
+"y": 2900,
+"w": 1180,
+"h": 560,
+"title": "Edge states"
+},
+"ProductMap.dc.html": {
+"x": 1260,
+"y": 2900,
+"w": 1360,
+"h": 600,
+"title": "Product map — where the Console sits"
+}
+},
+"order": [
+"Main.dc.html",
+"Instrument.dc.html",
+"RehearsalA.dc.html",
+"RehearsalB.dc.html",
+"FeedRows.dc.html",
+"States.dc.html",
+"ProductMap.dc.html"
+],
+"notes": {
+"t1": {
+"x": 0,
+"y": -300,
+"text": "The Console, redesigned — profit floor, rehearsal, conversations",
+"kind": "title1",
+"maxW": 2300
+},
+"s1": {
+"x": 2420,
+"y": 0,
+"w": 360,
+"text": "Source of truth: docs/console-redesign-decisions.md, grounded in SPEC §4.4, §9, §12 and apps/web/DESIGN.md.\n\nEvery dollar figure here is illustrative and follows SPEC §6's worked arithmetic for Trail Runner 2 (list $149 · cost $78 · floor $98 at 25%). Replace with the seed-42 Gym output before anything is screenshotted.",
+"fill": "teal"
+},
+"t2": {
+"x": 0,
+"y": 1370,
+"text": "The rehearsal — settling §6.1: where does the ghost chat go?",
+"kind": "title1",
+"maxW": 1800
+},
+"s2": {
+"x": 2660,
+"y": 1600,
+"w": 360,
+"text": "Open question from console-redesign-decisions.md §6.1.\n\nA keeps the queue visible and the chat reads as a side-panel. B gives the chat room to breathe and makes the selected ghost the centre of attention, at the cost of hiding the queue while one is selected.\n\nRecommendation: B for the demo (a judge follows one ghost), A if the owner uses it to tune many ghosts at once.",
+"fill": "orange"
+},
+"t3": {
+"x": 0,
+"y": 2670,
+"text": "Edge states, and where the Console sits in the product",
+"kind": "title1",
+"maxW": 2600
+}
+},
+"designSystems": []
+}
