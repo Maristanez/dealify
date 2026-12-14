@@ -1,6 +1,6 @@
 # The Bazaar — Technical Spec
 
-**Dealify public pilot, December 14, 2026.** For the Shopify pilot, the [public app plan](PUBLIC-APP-PLAN.md) and [operations guide](PUBLIC-OPERATIONS.md) supersede the historical demo hosting and authentication details below. The Railway pilot uses a single Node 24 process with SQLite on a persistent volume. The historical homepage demo has a separate Railway service and uses Supabase.
+**Dealify public pilot, December 14, 2026.** For the Shopify pilot, the [public app plan](PUBLIC-APP-PLAN.md) and [operations guide](PUBLIC-OPERATIONS.md) supersede the historical demo hosting and authentication details below. The Railway pilot uses a single Node 24 process with SQLite on a persistent volume. The historical homepage demo has a separate Railway service and uses Supabase for binding offers. The explicit development preview reads the Shopify catalog and uses example pricing rules. It disables owner changes, redemption, external AI and voice processing. It must never activate automatically after a database error.
 
 **Hack the North 2026 · team of 3 · code window Sat 19 Sep 00:00 → Sun 20 Sep 08:00 EDT**
 **Target: the Shopify prize ("Hack Shopping with AI", one winner).** Also entered: Backboard, OpenAI (Codex), HTN finalist, GoDaddy Registry (MLH).

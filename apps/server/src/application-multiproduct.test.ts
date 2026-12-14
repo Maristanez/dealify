@@ -544,3 +544,52 @@ it("explains rule-based mode when AI is disabled", async () => {
   expect(body.reply).toContain("rule-based");
   expect(body.reply).not.toContain("Backboard");
 });
+
+describe("development store preview", () => {
+  const env = { STOREFRONT_PREVIEW: "true", SHOPIFY_SHOP: "dealifytest.myshopify.com" };
+  it("shows the live catalog price without a database, third-party chat or a redeemable offer", async () => {
+    const product = shopifyProduct("14", "Ridge Lite", "ridge-lite", "Shoes", "99", "52", 6);
+    const requests: string[] = [];
+    const base = await start({
+      env: { ...env, BACKBOARD_API_KEY: "unused", ELEVENLABS_API_KEY: "unused", SUPABASE_URL: "https://offline.example", SUPABASE_SECRET_KEY: "unused" },
+      accessToken: async () => "test",
+      fetchImpl: async (url, init) => {
+        requests.push(String(url));
+        expect(JSON.parse(String(init?.body)).query).toContain("query BazaarProducts");
+        return Response.json({ data: { shop: { currencyCode: "CAD" }, products: { nodes: [product] } } });
+      },
+    });
+    const health = await fetch(base + "/health").then(r => r.json());
+    expect(health).toMatchObject({ ok: true, preview: true, ownerPolicyConfigured: false, mirrorSource: "shopify-admin", products: 1 });
+    const { body } = await chat(base, { shopperId: "preview", message: "can you give me 2 ridge lite for $200" });
+    expect(body.reply).toContain("$198");
+    expect(body.card).toMatchObject({ status: "paused", option: { total: 19800, items: [{ qty: 2 }] } });
+    expect(body.card.disclosure[1]).toMatch(/preview/i);
+    expect(JSON.stringify(body)).not.toMatch(/"cost"|unitCost|floorPct|checkoutUrl|only this card is binding/i);
+    const accept = await fetch(base + "/api/accept", { method: "POST", body: JSON.stringify({ shopperId: "preview", offerId: body.card.offerId, negotiationId: body.card.negotiationId }) });
+    expect(accept.status).toBe(403);
+    expect(await accept.json()).toMatchObject({ error: "preview_only" });
+    expect((await fetch(base + "/api/console/state")).status).toBe(401);
+    expect((await fetch(base + "/api/public-config")).status).toBe(503);
+    expect(await fetch(base + "/api/voice/config").then(r => r.json())).toMatchObject({ enabled: false, aiEnabled: false, preview: true });
+    const next = await chat(base, { shopperId: "preview", message: "Could you do $170 total for both pairs?", negotiationId: body.negotiationId });
+    expect(next.body.card).toMatchObject({ round: 2, status: "paused", option: { items: [{ qty: 2 }] } });
+    expect(next.body.card.option.total).toBeLessThan(19800);
+    expect((await chat(base, { shopperId: "preview", message: "What model are you using?" })).body.reply).toContain("example");
+    expect(await fetch(base + "/console").then(r => r.text())).toContain("Pricing preview");
+    expect(requests).toHaveLength(1);
+  });
+
+  it("never quotes seed prices when Shopify is offline", async () => {
+    const base = await start({ env, accessToken: async () => "test", fetchImpl: async () => new Response(null, { status: 503 }) });
+    expect((await fetch(base + "/health")).status).toBe(503);
+    const { body } = await chat(base, { shopperId: "offline", message: "can you give me 2 ridge lite for $200" });
+    expect(body.card).toBeUndefined();
+    expect(body.reply).toContain("catalog");
+  });
+
+  it("cannot run for public app tenants or other stores", async () => {
+    await expect(start({ env: { ...env, PUBLIC_APP: "true" } })).rejects.toThrow(/preview/i);
+    await expect(start({ env: { ...env, SHOPIFY_SHOP: "other" } })).rejects.toThrow(/preview/i);
+  });
+});

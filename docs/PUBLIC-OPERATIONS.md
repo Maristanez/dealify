@@ -15,12 +15,15 @@ The development theme sends homepage and product chat to the single-store `bazaa
 Prepare a clean Docker upload from the reviewed local HEAD. Choose one of the following commands and a new output directory outside the repository.
 
 ```sh
+bash scripts/railway-context.sh bazaar-preview ../preview-upload
 bash scripts/railway-context.sh bazaar-chat ../demo-upload
 bash scripts/railway-context.sh dealify-pilot ../pilot-upload
 ```
 
 The script uses tracked application files only. It excludes the historical Nixpacks manifest, local environment and databases. From the matching output directory, run `railway up --project "$PROJECT_ID" --environment "$ENVIRONMENT_ID" --service "$SERVICE_ID" --detach` after checking all three IDs. Check that Railway uses the Dockerfile command and the assigned port. Do not use a service start override.
 
+- **Development preview** runs on the existing `bazaar-chat` service. The `bazaar-preview` build sets `STOREFRONT_PREVIEW=true` for the development store only. It uses the engine with an illustrative cost-plus-25% floor, requires current CAD catalog data from Shopify and disables seed fallback. It has no Supabase connection, merchant policy changes, AI calls, offer holds, approvals or redemptions. Health requires `preview: true`, `ownerPolicyConfigured: false`, `mirrorSource: "shopify-admin"` and a nonempty catalog. A shop can still sell at ordinary listed prices. Deploy the matching theme script separately so the preview controls are labelled correctly.
+- **Restoring binding demo offers** requires the original project owner to recover the Supabase project, verify the original merchant policy and pause setting, and confirm the service credentials and domain. Preserve existing records. Only then replace the preview build with the normal demo build. Check the effective environment for stale overrides and verify the original Console in a development session.
 - **Demo** uses `apps/server/src/index.js`, the existing Shopify catalog and Supabase policy. The generated start command disables Backboard and ElevenLabs without changing saved credentials. An explicit `ALLOWED_ORIGINS` replaces defaults and must include the actual HTTPS storefront origin. Require a healthy policy, `mirrorSource` of `shopify-admin`, a nonempty catalog and a real storefront reply. Do not accept the offer during a smoke test. The demo loses in-memory offers on restart.
 - **Pilot** uses `apps/server/src/public-index.js` and the existing volume at `/data`. Check that bare visits reach setup help, anonymous merchant API calls return 401 and the registered Shopify launch still works. Keep the actual pilot credentials and data separate from the demo. The current deployment uses disposable credentials.
 
@@ -79,4 +82,4 @@ Host access logs may contain IPs and request metadata. Obtain actual retention/d
 
 ## Current blockers
 
-The last known Railway endpoint returned HTTP 404 on December 14. A no-card Fly trial provisioned a single Machine and volume using disposable settings. Replace all test credentials and the temporary encryption key before any live installation. Source data inventory, continuous hosting, live verification, privacy terms, support email, deletion replay, restore drill, monitoring and Shopify acceptance are pending. CI does not deploy this service.
+Railway Free hosts the isolated pilot with disposable credentials and a separate development preview. The original demo database hostname failed to resolve, so owner access and negotiated checkout remain unavailable on that theme. A no-card Fly trial provisioned a single Machine and volume using disposable settings. Replace all test credentials and the temporary encryption key before any live installation. Source data inventory, continuous hosting, live verification, privacy terms, support email, deletion replay, restore drill, monitoring and Shopify acceptance are pending. CI does not deploy this service.

@@ -16,6 +16,19 @@ import { randomUUID } from "node:crypto";
 
 export async function createBazaarServer({ env = process.env, fetchImpl = globalThis.fetch, ownerDb, accessToken, checkout, durableState, aiClient } = {}) {
 const fetch = fetchImpl;
+// Explicitly selected for the single development theme. Never switch modes on a database error.
+const preview = env.STOREFRONT_PREVIEW === "true";
+if (preview) {
+  if (env.PUBLIC_APP === "true" || !["dealifytest", "b8wzw0-h3"].includes(shopName()) || !env.SHOPIFY_SHOP || durableState || checkout || aiClient) {
+    throw new Error("Preview requires the isolated development store");
+  }
+  const { SHOPIFY_SHOP, SHOPIFY_CLIENT_ID, SHOPIFY_CLIENT_SECRET, SHOPIFY_ADMIN_ACCESS_TOKEN, SHOPIFY_API_VERSION, ALLOWED_ORIGINS } = env;
+  env = { SHOPIFY_SHOP, SHOPIFY_CLIENT_ID, SHOPIFY_CLIENT_SECRET, SHOPIFY_ADMIN_ACCESS_TOKEN, SHOPIFY_API_VERSION, ALLOWED_ORIGINS };
+  ownerDb = {
+    async loadLatestPolicy() { return { floorPct: 25, askOwner: false, paused: false, updatedAt: new Date().toISOString() }; },
+    async verifyBearerToken() { return null; },
+  };
+}
 const DEFAULT_ALLOWED_ORIGINS = [
   "https://b8wzw0-h3.myshopify.com",
   "https://dealifytest.myshopify.com",
@@ -27,6 +40,7 @@ const ownerSettings = () => resolveSettings(owner?.getPolicy().settings);
 const MAX_OFFER_QUANTITY = 10;
 const MIRROR_TTL_MS = 60_000;
 const DAY_MS = 24 * 60 * 60 * 1000;
+const previewCatalogReady = mirror => mirror.source === "shopify-admin" && mirror.products.length > 0 && Date.now() - mirror.loadedAt < MIRROR_TTL_MS;
 const MAX_VOICE_TEXT = 600;
 const MAX_VOICE_AUDIO_BYTES = 5 * 1024 * 1024;
 
@@ -172,6 +186,11 @@ const server = createServer(async (request, response) => {
 
   if (request.method === "GET" && url.pathname === "/health") {
     const mirror = await safeSyncMirror();
+    if (preview) {
+      const ok = previewCatalogReady(mirror);
+      sendJson(response, request, ok ? 200 : 503, { ok, preview, ownerPolicyConfigured: false, mirrorSource: mirror.source, products: mirror.products.length });
+      return;
+    }
     sendJson(response, request, owner ? 200 : 503, {
       ok: Boolean(owner),
       service: "bazaar-chat",
@@ -190,6 +209,11 @@ const server = createServer(async (request, response) => {
   }
 
   if (request.method === "GET" && (url.pathname === "/console" || url.pathname === "/console/" || url.pathname.startsWith("/assets/") || url.pathname.startsWith("/fonts/"))) {
+    if (preview && url.pathname.startsWith("/console")) {
+      response.writeHead(200, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" });
+      response.end('<!doctype html><html lang="en"><head><meta name="viewport" content="width=device-width, initial-scale=1"><title>Dealify pricing preview</title></head><body><main><h1>Pricing preview</h1><p>Shopper chat uses current Shopify products and example pricing rules. Owner settings and negotiated checkout are unavailable until the store’s saved policy is reconnected.</p><a href="https://dealifytest.myshopify.com/">Return to the test store</a></main></body></html>');
+      return;
+    }
     const webRoot = resolve(dirname(fileURLToPath(import.meta.url)), "../../web/dist");
     const relative = url.pathname.startsWith("/console") ? "index.html" : url.pathname.slice(1);
     const file = resolve(webRoot, relative);
@@ -232,7 +256,7 @@ const server = createServer(async (request, response) => {
       });
     } catch (error) {
       console.error("[api/products]", error);
-      if (env.PUBLIC_APP === "true") { sendJson(response, request, 503, { error: "catalog_unavailable", items: [], reply: "Offers are unavailable for this store right now." }); return; }
+      if (preview || env.PUBLIC_APP === "true") { sendJson(response, request, 503, { error: "catalog_unavailable", items: [], reply: "Offers are unavailable for this store right now." }); return; }
       sendJson(response, request, 503, { error: "shopify_unavailable", items: publicProducts(state.mirror), warnings: [error.message] });
     }
     return;
@@ -240,6 +264,7 @@ const server = createServer(async (request, response) => {
 
   if (request.method === "GET" && url.pathname === "/api/voice/config") {
     sendJson(response, request, 200, {
+      preview,
       aiEnabled: Boolean(backboard),
       enabled: Boolean(elevenLabsApiKey),
       provider: "elevenlabs",
@@ -362,6 +387,13 @@ const server = createServer(async (request, response) => {
       const payload = await readJson(request);
       if (!owner) { sendJson(response, request, 503, { error: "policy_unavailable", reply: "The shopkeeper is unavailable. Please try again shortly." }); return; }
       if (owner.getPolicy().paused) { sendJson(response, request, 200, pausedReply(payload)); return; }
+      if (preview) {
+        const catalog = await safeSyncMirror();
+        if (!previewCatalogReady(catalog)) {
+          sendJson(response, request, 200, { reply: "I can’t load the Shopify catalog right now. Please check the product page for the current price." });
+          return;
+        }
+      }
       Object.assign(payload, selectionContext(payload));
       const message = String(payload.message || "").trim();
       if (!message) {
@@ -370,6 +402,10 @@ const server = createServer(async (request, response) => {
       }
       // Asking how low the price goes is not a new offer: the card on the table is restated and the round stands.
       const accepting = isTextAcceptance(message);
+      if (preview && accepting) {
+        sendJson(response, request, 200, { reply: "This is a pricing preview. You can shop at the listed price on the product page." });
+        return;
+      }
       const standing = isPriceMoveQuestion(message) || accepting ? await withShopperLock(requireShopperId(payload), () => standingOfferReply(payload)) : null;
       if (standing && accepting && standing.card.status === "live") standing.reply = standing.card.option.total < standing.card.option.listTotal
         ? "Use the accept button on this card to get your Shopify checkout link. The card's discount and expiry stay the same."
@@ -428,6 +464,10 @@ const server = createServer(async (request, response) => {
   }
 
   if (request.method === "POST" && url.pathname === "/api/accept") {
+    if (preview) {
+      sendJson(response, request, 403, { error: "preview_only", reply: "Checkout is unavailable in this pricing preview." });
+      return;
+    }
     try {
       const payload = await readJson(request);
       const settlement = await withShopperLock(requireShopperId(payload), () => acceptOffer(String(payload.offerId || "").trim(), payload));
@@ -448,7 +488,7 @@ const server = createServer(async (request, response) => {
 
 
 function loadSeedProducts() {
-  if (env.PUBLIC_APP === "true") return [];
+  if (preview || env.PUBLIC_APP === "true") return [];
   const candidates = [
     resolve(process.cwd(), "infra/seed/products.json"),
     resolve(dirname(fileURLToPath(import.meta.url)), "../../../infra/seed/products.json"),
@@ -489,6 +529,7 @@ function sendJson(response, request, status, body) {
   }
   sendCors(response, request);
   response.writeHead(status, { "Content-Type": "application/json; charset=utf-8" });
+  if (preview && body?.reply) body = { ...body, preview: true };
   response.end(JSON.stringify(body));
 }
 
@@ -564,6 +605,10 @@ async function safeSyncMirror() {
     return await syncMirror();
   } catch (error) {
     if (state.mirror.products.length) return state.mirror;
+    if (preview) {
+      console.error("[preview] Catalog unavailable", error.message.match(/^Shopify (?:GraphQL|token) [0-9]{3}/)?.[0] || "catalog refresh failed");
+      return state.mirror;
+    }
     console.error("[mirror]", error);
     state.mirror = seedMirror(error.message);
     return state.mirror;
@@ -574,6 +619,7 @@ async function syncMirror({ force = false } = {}) {
   const now = Date.now();
   if (!force && state.mirror.loadedAt && now - state.mirror.loadedAt < MIRROR_TTL_MS) return state.mirror;
   if (!hasShopifyCredentials()) {
+    if (preview) throw new Error("Shopify catalog unavailable");
     state.mirror = seedMirror("Shopify credentials are not configured; using seed catalog.");
     return state.mirror;
   }
@@ -582,7 +628,7 @@ async function syncMirror({ force = false } = {}) {
   let after = null;
   do {
     const data = await shopifyGraphql(PRODUCTS_QUERY, { after });
-    if (env.PUBLIC_APP === "true" && data.shop?.currencyCode !== "CAD") throw new Error("The free pilot currently supports stores priced in CAD. Negotiated offers are unavailable in other currencies.");
+    if ((preview || env.PUBLIC_APP === "true") && data.shop?.currencyCode !== "CAD") throw new Error("The free pilot currently supports stores priced in CAD. Negotiated offers are unavailable in other currencies.");
     nodes.push(...data.products.nodes);
     if (!data.products.pageInfo?.hasNextPage) break;
     after = data.products.pageInfo.endCursor;
@@ -713,7 +759,7 @@ function mapShopifyProduct(product) {
   const seed = seedProducts.find((entry) => entry.handle === product.handle || entry.title === product.title);
   const variants = (product.variants?.nodes || []).map((variant) => {
     const costAmount = variant.inventoryItem?.unitCost?.amount;
-    const supported = env.PUBLIC_APP !== "true" || (!product.isGiftCard && !product.requiresSellingPlan && !variant.requiresComponents && variant.inventoryItem?.unitCost?.currencyCode === "CAD");
+    const supported = (!preview && env.PUBLIC_APP !== "true") || (!product.isGiftCard && !product.requiresSellingPlan && !variant.requiresComponents && variant.inventoryItem?.unitCost?.currencyCode === "CAD");
     const unitCost = supported && costAmount != null && Number.isFinite(Number(costAmount)) ? dollarsToCents(costAmount) : null;
     return {
       gid: variant.id,
@@ -829,7 +875,7 @@ async function shopifyGraphql(query, variables, retried = false) {
 }
 
 function publicProducts(mirror) {
-  const available = variant => variant.inStock && (env.PUBLIC_APP !== "true" || variant.unitCost !== null);
+  const available = variant => variant.inStock && ((!preview && env.PUBLIC_APP !== "true") || variant.unitCost !== null);
   return mirror.products.map((product) => {
     const purchasable = product.variants.filter(available);
     const first = purchasable[0] || product.variants[0];
@@ -1115,6 +1161,17 @@ async function makeOfferTurn(payload, message) {
     expiresAt: expiresAt.toISOString(),
     disclosure: env.PUBLIC_APP === "true" ? ["Only this card is binding; chat text is not.", "Prices are in CAD. Tax and shipping are calculated in Shopify Checkout. Any negotiated discount requires these exact items and quantities before expiry."] : ["You're talking to Trailhead Co's deal agent.", "Only this card is binding; chat text is not."],
   };
+  if (preview) {
+    const total = formatMoney(offer.total);
+    card.status = "paused";
+    card.line = offer.total === offer.listTotal
+      ? `The listed subtotal is ${total}. You can try a lower offer in this preview.`
+      : `The example subtotal is ${total}. This preview cannot apply a discount at checkout.`;
+    card.badges = ["Pricing preview"];
+    card.disclosure = ["Rule-based preview", "Preview only. No price hold or checkout discount."];
+    // Never persist a preview as a live offer, request approval or issue a discount.
+    return { reply: card.line, card, negotiationId, products: prioritizePublicProducts(mirror, selectedMain) };
+  }
   for (const previous of state.offers.values()) if (previous.negotiationId === negotiationId && previous.status === "live") previous.status = "superseded";
   const stored = { ...offer, line: replyLine, offerId, negotiationId, shopperId, expiresAt, status: "live", backboard: phrased.trace, card };
   state.offers.set(offerId, stored);
@@ -1785,6 +1842,7 @@ function deterministicReply(context) {
   const products = Array.isArray(context.products) ? context.products : [];
   const lastProducts = Array.isArray(context.lastProducts) ? context.lastProducts : [];
   if (isModelIdentityQuestion(message)) {
+    if (preview) return { reply: "This rule-based preview uses example pricing rules. Checkout uses listed prices.", local: true };
     if (!backboard) return { reply: "Chat is in rule-based mode. The store’s pricing rules determine every offer.", local: true };
     return { reply: `This shopkeeper uses ${context.model} through Backboard. Server code, not the language model, calculates every offer total.`, local: true };
   }
