@@ -29,7 +29,9 @@ assert config["kill_timeout"] > 20
 
 name = "dealify-check-" + secrets.token_hex(6)
 volume = name + "-data"
-port = str(service["internal_port"])
+# Fly's dashboard launch routed HTTP to 8080 even with a different internal_port.
+port = "8080"
+assert str(service["internal_port"]) == port == env["PORT"], "Fly must route to the port Node listens on"
 image = "dealify-pilot"
 options = ["--volume", f"{volume}:{mount['destination']}", "--memory", vm["memory"],
            "--memory-swap", vm["memory"], "--cpus", str(vm["cpus"])]

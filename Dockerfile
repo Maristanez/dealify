@@ -17,6 +17,6 @@ COPY apps/web/package.json ./apps/web/package.json
 RUN pnpm install --prod --frozen-lockfile
 COPY --from=build /app/apps/web/dist ./apps/web/dist
 ENV NODE_ENV=production
-ENV PORT=3000
-EXPOSE 3000
+ENV PORT=8080
+EXPOSE 8080
 CMD ["node", "apps/server/src/public-index.js"]

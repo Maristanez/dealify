@@ -10,7 +10,7 @@ kill_timeout = 30
   strategy = "rolling"
 
 [env]
-  PORT = "3000"
+  PORT = "8080"
   DATABASE_PATH = "/data/dealify.sqlite"
   HOSTING_PROVIDER = "Fly.io"
   HOSTING_REGION = "Ashburn, Virginia, United States"
@@ -24,7 +24,7 @@ kill_timeout = 30
   snapshot_retention = 5
 
 [http_service]
-  internal_port = 3000
+  internal_port = 8080
   force_https = true
   auto_stop_machines = "off"
   auto_start_machines = true

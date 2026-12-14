@@ -398,3 +398,7 @@
 - **Open.** Inventory any existing data before cutover, reserve the hostname and provision Fly resources, verify HTTPS and persistence, then update the registered Shopify configuration. The existing release gates still apply.
 
 The migration review prompted a clarification in the spec and operations guide about the personal plan billing threshold and the historical Railway demo. Both GitHub container checks on `e027345` passed with the replacement test. Hosted persistence still requires verification.
+
+## December 14, 2026 — Match the Fly dashboard HTTP port
+
+The dashboard routed HTTP health checks to port 8080 while the first trial container listened on 3000. The existing HTTP smoke test now requires the dashboard port and failed against the previous manifest. Aligned Docker and Fly settings on 8080. Only disposable credentials were used in the trial. No production data or Shopify traffic moved.
