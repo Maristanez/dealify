@@ -1,5 +1,7 @@
 # The Bazaar — Technical Spec
 
+**Dealify public pilot, December 14, 2026.** For the Shopify pilot, the [public app plan](PUBLIC-APP-PLAN.md) and [operations guide](PUBLIC-OPERATIONS.md) supersede the historical demo hosting and authentication details below. Fly.io runs the proposed single Node 24 process from the Dockerfile, with SQLite on a persistent volume. The Railway settings refer to the original demo.
+
 **Hack the North 2026 · team of 3 · code window Sat 19 Sep 00:00 → Sun 20 Sep 08:00 EDT**
 **Target: the Shopify prize ("Hack Shopping with AI", one winner).** Also entered: Backboard, OpenAI (Codex), HTN finalist, GoDaddy Registry (MLH).
 
@@ -547,6 +549,8 @@ Reference — Hack the North's 2026 home page: a hand-drawn **trail map** — te
 | The Codex log OpenAI judges ask for | [`codex-log.md`](codex-log.md) |
 
 ## 14. Unverified — check before relying on it
+
+**Public pilot.** Verify the [Fly.io Free plan and its automatic billing threshold](../research/fly-public-operations.md) in the target account. Confirm the source data inventory, one active Machine, HTTPS routing, volume identity and persistence across redeploys, independent restores with deletion replay, alerts and development-store acceptance. The Docker replacement test covers local storage behavior only.
 
 Whether `minimumRequirement.subtotal` voids the code when a bundle item is removed at a real checkout, and whether the amount spreads across the cart there (the code sets `appliesOnEachItem: false`; the red team runs with dry-run discounts, `liveShopifyValidated: false`) · whether draft-order invoice links open behind the store password (the backup settlement is not built) · whether Railway keeps an SSE connection open past 60 s (we send a comment every 15 s) and really runs one instance · the routed model's latency against the 6500 ms timeout · Backboard rate limits · **tone preset and firm-price ids are stored in `PolicySettings` but nothing reads them yet** · for the planned ChatGPT surface: which card MIME type / meta key a ChatGPT build needs, and whether `_meta["openai/subject"]` is present in developer mode · font licences · vendor-claimed competitor stats (don't cite them) · for hands-free voice (§4.2.1, `research/immersive-voice-widget.md`): how long Chrome's `SpeechRecognition` runs before it stops itself and whether it restarts without a gesture after a page load, whether the ~1.2 s end-of-turn timer suits a noisy hall, whether echo cancellation covers the page's own `<audio>` (we pause the recogniser while Jarvis speaks instead), and how reliably Chrome hears "Jarvis" on the demo laptop. Never say SimGym "excludes" pricing — only that it is about themes.
 

@@ -396,3 +396,5 @@
 - **Changes.** Added a single-Machine Fly manifest and cutover guide. Kept the legacy Railway demo config at its main-branch settings. The Docker CI job now checks the Fly service configuration and verifies that an encrypted synthetic setting survives replacing the container on a named volume.
 - **Checks.** Parsed the Fly TOML and smoke script locally. The PR workflow runs the application and container checks on Linux. Fly account access and actual hosted acceptance are separate steps.
 - **Open.** Inventory any existing data before cutover, reserve the hostname and provision Fly resources, verify HTTPS and persistence, then update the registered Shopify configuration. The existing release gates still apply.
+
+The migration review prompted a clarification in the spec and operations guide about the personal plan billing threshold and the historical Railway demo. Both GitHub container checks on `e027345` passed with the replacement test. Hosted persistence still requires verification.
