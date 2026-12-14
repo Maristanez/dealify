@@ -61,3 +61,18 @@ describe("window.BazaarChat — the seam the juniper-* feature files use", () =>
     expect(document.body.textContent).not.toContain("Juniper,");
   });
 });
+
+it("does not suggest accepting or holding a preview with shopping actions loaded", async () => {
+  const { chat, document, requests, settle, window } = mountWidget({
+    features: ["hands", "chips"],
+    routes: { "/api/voice/config": () => ({ enabled: false, aiEnabled: false, preview: true }) },
+  });
+  await settle();
+  chat.renderChips([], "final");
+  expect(document.querySelector("[data-ai-chat-prompts]")?.textContent).not.toMatch(/hold it/i);
+  chat.send("Accept the deal");
+  await settle();
+  expect(document.querySelector("[data-ai-chat-messages]")?.textContent).toContain("Preview only");
+  expect(requests.some(request => request.path === "/api/accept")).toBe(false);
+  window.close();
+});

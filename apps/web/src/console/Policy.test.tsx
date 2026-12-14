@@ -81,3 +81,14 @@ test("a stale reconnect response cannot overwrite a policy adopted while it was 
   expect(screen.getByText("Paused")).toBeTruthy();
   expect((await originalLoad()).policy).toMatchObject({ floorPct: 40, paused: true });
 });
+
+test("flags only the affected size when other sizes can still take offers", async () => {
+  const initialState = structuredClone(state) as ConsoleState;
+  const product = initialState.products.find(entry => entry.title === "Ridge Lite")!;
+  product.missingCost = true;
+  product.variants[0]!.unitCost = null;
+  render(<Console port={createFixturePort({ initialState, stream: [] })} />);
+  const row = await screen.findByRole("listitem", { name: "Ridge Lite" });
+  expect(row.textContent).toContain("Offers unavailable for variants 9");
+  expect(row.textContent).not.toContain("10");
+});

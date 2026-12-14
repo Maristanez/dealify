@@ -20,6 +20,7 @@
   var shopperId = getShopperId();
   var endpoint = normalizeEndpoint(widget.getAttribute('data-ai-chat-endpoint'));
   var sending = false;
+  var previewOnly = false;
   var activeProduct = currentProduct || null;
   var negotiationId = null;
   var negotiationProductKey = null;
@@ -112,6 +113,7 @@
       try { provided = chipProvider({ labels: labels, stage: stage || 'offer', card: lastCard }); } catch (error) { provided = null; }
       if (Array.isArray(provided)) labels = provided;
     }
+    if (previewOnly) labels = labels.filter(function (chip) { return !/\bhold\b/i.test(chip.join(' ')); });
     promptsBox.innerHTML = labels.map(function (chip) {
       return '<button type="button" data-ai-chat-prompt="' + escapeHtml(chip[1] || chip[0]) + '">' + escapeHtml(chip[0]) + '</button>';
     }).join('');
@@ -320,6 +322,13 @@
     return endpoint + path;
   }
 
+  function showPreviewMode() {
+    previewOnly = true;
+    if (mode) mode.textContent = 'Rule-based pricing preview';
+    var source = widget.querySelector('.ai-chat__source');
+    if (source) source.textContent = 'Try an offer here. Checkout uses listed prices.';
+  }
+
   function loadVoiceConfig() {
     syncVoiceUi();
     if (!endpoint) return;
@@ -329,6 +338,10 @@
         return response.json();
       })
       .then(function (config) {
+        if (config && config.preview === true) showPreviewMode();
+        else if (mode && config && config.aiEnabled === false) {
+          mode.textContent = 'Rule-based shopkeeper. Takes offers.';
+        }
         voiceAvailable = Boolean(config && config.enabled && window.MediaRecorder && navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
         // A feature file may have asked for spoken replies before the voice config arrived.
         if (voiceAvailable && spokenRepliesWanted && !voiceEnabled) { voiceEnabled = true; emit('spoken-replies', { on: true }); }
@@ -679,6 +692,12 @@
     if (badges) badges.innerHTML = badgesMarkup(card);
     if (trail) trail.innerHTML = trailMarkup(card);
     var countdown = article.querySelector('[data-offer-countdown]');
+    countdown.hidden = button.hidden = card.status === 'paused';
+    if (card.status === 'paused') {
+      if (countdownTimers.get(countdown)) window.clearTimeout(countdownTimers.get(countdown));
+      button.disabled = true;
+      return;
+    }
     var pending = card.status === 'pending_owner';
     var expiry = pending && card.pendingUntil ? new Date(card.pendingUntil) : new Date(card.expiresAt);
     countdown.setAttribute('data-offer-countdown', expiry.toISOString());
@@ -1014,6 +1033,11 @@
 
     // A feature file may answer a turn on the page (a shopping chore). Such a turn never reaches the server, so it
     // can never be read as an offer. 'turn:local' is its ending, the way 'reply' and 'turn:error' end the others.
+    if (previewOnly && /\b(?:(?:press|click|tap|hit|push|accept|confirm|take)(?: on)? (?:the |that |this |a )?deal|hold (?:it|that|the price))\b/i.test(text)) {
+      addMessage('Preview only. Prices cannot be held and checkout uses listed prices.', 'bot');
+      emit('turn:local', { text: text });
+      return;
+    }
     var claimed = localTurns.some(function (claim) { try { return claim(text) === true; } catch (error) { return false; } });
     if (claimed) { emit('turn:local', { text: text }); return; }
 
@@ -1021,6 +1045,7 @@
       setLoading(true);
       var thinking = addThinking();
       askEndpoint(text).then(function (data) {
+        if (data.preview === true) showPreviewMode();
         var context = getContextProduct();
         var reply = shopperReplyText(data.reply || data.text || data.message || 'Here is what I found.');
         replaceMessage(thinking, reply);

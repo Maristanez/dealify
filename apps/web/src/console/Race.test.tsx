@@ -22,6 +22,25 @@ test("choosing the Max off pill and moving its slider previews without adopting;
   expect(setPolicy).toHaveBeenCalledTimes(1);
   const [call] = setPolicy.mock.calls;
   expect(call![0]).toMatchObject({ settings: { discountCapPct: 15 } });
+  expect(screen.getByRole("slider", { name: /Max off/ })).toHaveProperty("value", "15");
+  expect(screen.getByRole("button", { name: "Adopt" })).toHaveProperty("disabled", true);
+});
+
+test("changing Ask me preserves previewed rounds and lowball cutoff through adoption", async () => {
+  const port = createFixturePort({ stream: [] });
+  render(<Console port={port} publicApp />);
+  fireEvent.click(await screen.findByRole("tab", { name: "Rounds" }));
+  fireEvent.change(screen.getByRole("slider"), { target: { value: "3" } });
+  fireEvent.click(screen.getByRole("tab", { name: "Lowball" }));
+  fireEvent.change(screen.getByRole("slider"), { target: { value: "30" } });
+  fireEvent.click(screen.getByText("More settings"));
+  fireEvent.click(screen.getByRole("switch", { name: "Ask me about thin-margin deals" }));
+  expect(screen.getByRole("slider")).toHaveProperty("value", "30");
+
+  await act(async () => screen.getByRole("button", { name: "Adopt" }).click());
+  expect((await port.load()).policy).toMatchObject({ askOwner: false, settings: { maxRounds: 3, lowballCutoffPct: 30 } });
+  fireEvent.click(screen.getByRole("tab", { name: "Rounds" }));
+  expect(screen.getByRole("slider")).toHaveProperty("value", "3");
 });
 
 test("the Floor, Rounds and Lowball pills each show their own slider and value label", async () => {

@@ -2,6 +2,8 @@
 
 **Public-app work (November 2026):** Follow [PUBLIC-APP-PLAN.md](PUBLIC-APP-PLAN.md) for the user-authorized free pilot and Shopify approval gates. The historical hackathon status below is not evidence of public-app launch readiness.
 
+**Public pilot Now / Next / Blocked (Dec 14):** Railway Free hosts a test pilot with temporary credentials and a separate historical demo service. See [operations](PUBLIC-OPERATIONS.md) for deployment and acceptance. The development theme returned two preview rounds against the Shopify catalog. Restore access to the original Supabase policy before resuming real demo discounts. The pilot still needs durable production credentials, a reliable host for background work, live Shopify tests, support details, provider review, recovery and Shopify acceptance.
+
 **Hack the North 2026 · team of 3 · code window Sat 19 Sep 00:00 → Sun 20 Sep 08:00 EDT (32 h)**
 
 ## STATUS BOARD

@@ -80,6 +80,33 @@ describe("Shopify theme chat integration", () => {
     expect(calls.filter(call => call.url.endsWith("/api/session/reset"))).toEqual([]);
   });
 
+  it("labels rule-based chat when the server disables AI", async () => {
+    const dom = mount(async () => Response.json({ enabled: false, aiEnabled: false }), undefined, window => {
+      window.document.querySelector("[data-ai-chat]")!.insertAdjacentHTML("beforeend", "<button data-ai-chat-voice-toggle></button>");
+    });
+    for (let i = 0; i < 20; i += 1) await Promise.resolve();
+    expect(dom.window.document.querySelector("[data-ai-chat-mode]")?.textContent).toContain("Rule-based");
+  });
+
+  it("shows preview pricing without a checkout prompt or hold timer", async () => {
+    const demo = { ...card("paused"), line: "Example total", disclosure: ["Preview", "Preview only"] };
+    const dom = mount(async url => String(url).endsWith("/api/voice/config")
+      ? Response.json({ enabled: false, aiEnabled: false, preview: true })
+      : Response.json({ reply: demo.line, card: demo, products: [product()] }), undefined, window => {
+      window.document.querySelector("[data-ai-chat]")!.insertAdjacentHTML("beforeend",
+        '<button data-ai-chat-voice-toggle></button><p class="ai-chat__source">Deal opens Shopify Checkout.</p>');
+    });
+    await submit(dom, "Could you do $150?");
+    const document = dom.window.document;
+    expect(document.querySelector("[data-ai-chat-mode]")?.textContent).toContain("preview");
+    expect(document.querySelector(".ai-chat__source")?.textContent).toContain("listed prices");
+    expect(document.querySelector("[data-offer-price]")?.textContent).toContain("$150");
+    expect(document.querySelector("[data-offer-countdown]")).toHaveProperty("hidden", true);
+    expect(document.querySelector("[data-offer-actions] button")).toHaveProperty("hidden", true);
+    expect(document.querySelector("[data-offer-actions] a")?.textContent).toBe("View item");
+    dom.window.close();
+  });
+
   it("greets a remembered shopper with what the server recalled, and claims no memory when it recalled nothing", async () => {
     const welcomeAfter = async (greeting: string | null) => {
       const fetchImpl = vi.fn(async (url: string) => new Response(JSON.stringify(url.endsWith("/api/greeting") ? { greeting, recalled: greeting !== null } : { ok: true }))) as unknown as typeof fetch;

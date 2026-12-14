@@ -125,4 +125,4 @@ Then confirm on the real site, in a private window (Shopify's CDN and your brows
 - "It isn't showing": check that the served `assets/chat-demo.js` contains your change (view source, follow the script URL), then hard-refresh. `window.Shopify.theme` in the console tells you which theme id you are looking at.
 - If the owner has paused deals, the shopkeeper answers every message with the pause line (`docs/SPEC.md` §3 rule 8). That is the server, not a broken theme.
 - The mic and speaker buttons appear only when the server's `/api/voice/config` says voice is enabled.
-- The name "Jarvis" is in `layout/theme.liquid`, and `chat-demo.js` rewrites a stray "Juniper" in a server line to "Jarvis". The subtitle beside it must keep saying the shopkeeper is an AI (`docs/SPEC.md` §3 rule 10).
+- The name "Jarvis" is in `layout/theme.liquid`, and `chat-demo.js` rewrites a stray "Juniper" in a server line to "Jarvis". Identify the shopkeeper as AI when it uses AI (`docs/SPEC.md` §3 rule 10). For the single-store rule-based preview, keep the preview label and suppress price holds and negotiated checkout prompts.

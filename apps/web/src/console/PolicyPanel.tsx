@@ -30,7 +30,9 @@ export function PolicyPanel({ policy, products, port, onPolicy, onDraft, value }
         return flagged.length === 0 ? <p className="all-clear">Every product has a cost and a stock date. Nothing is flagged.</p>
           : <ul aria-label="Flagged products">{flagged.map(product => <li key={product.productId} aria-label={product.title} className={product.missingCost ? "flag-red" : "flag-amber"}>
               <strong>{product.title}</strong>
-              {product.missingCost && <span>missing cost — not open to offers</span>}
+              {product.missingCost && <span>{product.variants.some(variant => variant.unitCost !== null)
+                ? `Offers unavailable for variants ${product.variants.filter(variant => variant.unitCost === null).map(variant => variant.size || variant.variantId).join(", ")}`
+                : "missing cost — not open to offers"}</span>}
               {product.missingStockedAt && <span>no stock date — treated as new stock</span>}
             </li>)}</ul>; })()}
     </div>

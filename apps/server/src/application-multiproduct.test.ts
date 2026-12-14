@@ -494,3 +494,102 @@ function shopifyProduct(id: string, title: string, handle: string, productType: 
     }] },
   };
 }
+
+it("allows the renamed development storefront to send homepage chat requests", async () => {
+  const base = await start();
+  const origin = "https://dealifytest.myshopify.com";
+  const response = await fetch(base + "/api/chat", {
+    method: "OPTIONS",
+    headers: { Origin: origin, "Access-Control-Request-Method": "POST", "Access-Control-Request-Headers": "content-type" },
+  });
+  expect(response.status).toBe(204);
+  expect(response.headers.get("access-control-allow-origin")).toBe(origin);
+});
+
+it("keeps the requested quantity and caps the homepage offer at the listed price", async () => {
+  const base = await start();
+  const { body } = await chat(base, { shopperId: "homepage-ridge", message: "can you give me 2 ridge lite for $200", page: { type: "index" } });
+  expect(body.card, body.reply).toBeDefined();
+  expect(body.card.option.items).toEqual([expect.objectContaining({ title: "Ridge Lite", qty: 2 })]);
+  expect(body.card.option.listTotal).toBe(19800);
+  expect(body.card.option.total).toBeLessThanOrEqual(19800);
+});
+
+it("offers only eligible variants when the first size is missing its cost", async () => {
+  const variants = [null, { amount: "45", currencyCode: "CAD" }].map((unitCost, index) => ({
+    id: "gid://shopify/ProductVariant/" + (index + 1), title: "Size " + (index + 1),
+    price: index ? "100" : "80", inventoryQuantity: 5, inventoryItem: { unitCost },
+  }));
+  const base = await start({
+    env: { PUBLIC_APP: "true", SHOPIFY_SHOP: "store" },
+    accessToken: async () => "test",
+    fetchImpl: async () => Response.json({ data: { shop: { currencyCode: "CAD" }, products: {
+      nodes: [{ id: "gid://shopify/Product/1", title: "Runner", handle: "runner", variants: { nodes: variants } }],
+    } } }),
+  });
+  const { items } = await (await fetch(base + "/api/products?handle=runner")).json();
+  expect(items[0]).toMatchObject({
+    openToOffers: true, selectedVariantNumericId: "2", listPrice: 10000, sizes: ["Size 2"],
+    variants: [{ available: false }, { available: true }],
+  });
+  expect(JSON.stringify(items)).not.toContain("unitCost");
+});
+
+it("explains rule-based mode when AI is disabled", async () => {
+  const base = await start();
+  const shopperId = "homepage-mode";
+  const config = await fetch(base + "/api/voice/config").then(response => response.json());
+  expect(config.aiEnabled).toBe(false);
+  const { body } = await chat(base, { shopperId, message: "What LLM model are you using?" });
+  expect(body.reply).toContain("rule-based");
+  expect(body.reply).not.toContain("Backboard");
+});
+
+describe("development store preview", () => {
+  const env = { STOREFRONT_PREVIEW: "true", SHOPIFY_SHOP: "dealifytest.myshopify.com" };
+  it("shows the live catalog price without a database, third-party chat or a redeemable offer", async () => {
+    const product = shopifyProduct("14", "Ridge Lite", "ridge-lite", "Shoes", "99", "52", 6);
+    const requests: string[] = [];
+    const base = await start({
+      env: { ...env, BACKBOARD_API_KEY: "unused", ELEVENLABS_API_KEY: "unused", SUPABASE_URL: "https://offline.example", SUPABASE_SECRET_KEY: "unused" },
+      accessToken: async () => "test",
+      fetchImpl: async (url, init) => {
+        requests.push(String(url));
+        expect(JSON.parse(String(init?.body)).query).toContain("query BazaarProducts");
+        return Response.json({ data: { shop: { currencyCode: "CAD" }, products: { nodes: [product] } } });
+      },
+    });
+    const health = await fetch(base + "/health").then(r => r.json());
+    expect(health).toMatchObject({ ok: true, preview: true, ownerPolicyConfigured: false, mirrorSource: "shopify-admin", products: 1 });
+    const { body } = await chat(base, { shopperId: "preview", message: "can you give me 2 ridge lite for $200" });
+    expect(body.reply).toContain("$198");
+    expect(body.card).toMatchObject({ status: "paused", option: { total: 19800, items: [{ qty: 2 }] } });
+    expect(body.card.disclosure[1]).toMatch(/preview/i);
+    expect(JSON.stringify(body)).not.toMatch(/"cost"|unitCost|floorPct|checkoutUrl|only this card is binding/i);
+    const accept = await fetch(base + "/api/accept", { method: "POST", body: JSON.stringify({ shopperId: "preview", offerId: body.card.offerId, negotiationId: body.card.negotiationId }) });
+    expect(accept.status).toBe(403);
+    expect(await accept.json()).toMatchObject({ error: "preview_only" });
+    expect((await fetch(base + "/api/console/state")).status).toBe(401);
+    expect((await fetch(base + "/api/public-config")).status).toBe(503);
+    expect(await fetch(base + "/api/voice/config").then(r => r.json())).toMatchObject({ enabled: false, aiEnabled: false, preview: true });
+    const next = await chat(base, { shopperId: "preview", message: "Could you do $170 total for both pairs?", negotiationId: body.negotiationId });
+    expect(next.body.card).toMatchObject({ round: 2, status: "paused", option: { items: [{ qty: 2 }] } });
+    expect(next.body.card.option.total).toBeLessThan(19800);
+    expect((await chat(base, { shopperId: "preview", message: "What model are you using?" })).body.reply).toContain("example");
+    expect(await fetch(base + "/console").then(r => r.text())).toContain("Pricing preview");
+    expect(requests).toHaveLength(1);
+  });
+
+  it("never quotes seed prices when Shopify is offline", async () => {
+    const base = await start({ env, accessToken: async () => "test", fetchImpl: async () => new Response(null, { status: 503 }) });
+    expect((await fetch(base + "/health")).status).toBe(503);
+    const { body } = await chat(base, { shopperId: "offline", message: "can you give me 2 ridge lite for $200" });
+    expect(body.card).toBeUndefined();
+    expect(body.reply).toContain("catalog");
+  });
+
+  it("cannot run for public app tenants or other stores", async () => {
+    await expect(start({ env: { ...env, PUBLIC_APP: "true" } })).rejects.toThrow(/preview/i);
+    await expect(start({ env: { ...env, SHOPIFY_SHOP: "other" } })).rejects.toThrow(/preview/i);
+  });
+});
