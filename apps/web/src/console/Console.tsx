@@ -92,7 +92,7 @@ export function Console({ port, onSignOut, shopName = "Trailhead Co.", publicApp
   }
   function adopted(policy: Policy) {
     policyRevision.current++;
-    setState(value => value && { ...value, policy: { ...value.policy, floorPct: policy.floorPct, askOwner: policy.askOwner, updatedAt: policy.updatedAt } });
+    setState(value => value && { ...value, policy: { ...policy, paused: value.policy.paused } });
   }
   return <>
     <header className="topbar">
@@ -102,7 +102,7 @@ export function Console({ port, onSignOut, shopName = "Trailhead Co.", publicApp
     </header>
     <main className="console-layout">
       {error && <p className="paper" role="alert">{error}</p>}
-      {state.pausePersistence === "pending" && <p className="paper" role="status">{state.policy.paused ? "PAUSE is active on this server." : "Deals are live on this server."} Saving that state to Supabase is still retrying.</p>}
+      {state.pausePersistence === "pending" && <p className="paper" role="status">{state.policy.paused ? "PAUSE is active on this server." : "Deals are live on this server."} Dealify is still retrying the save.</p>}
       {streamMessage && <p className="paper" role="status">{streamMessage}</p>}
       {!publicApp && <KeptBand kpis={state.kpis} />}
       <div className="console-columns">
@@ -111,7 +111,12 @@ export function Console({ port, onSignOut, shopName = "Trailhead Co.", publicApp
         <aside><Approvals approvals={state.pendingApprovals} port={port} onResolved={id => setState(value => value && { ...value, pendingApprovals: value.pendingApprovals.filter(approval => approval.id !== id) })} /><Feed events={events} /></aside>
       </div>
       <details className="more-settings"><summary>More settings</summary>
-        <div className="more-grid"><PolicyPanel products={state.products} policy={state.policy} port={port} value={gymDraft ?? null} onPolicy={policy => { setGymDraft(undefined); adopted(policy); }} onDraft={setGymDraft} />{!publicApp && <RedTeamSummary result={state.redteam} />}</div>
+        <div className="more-grid">
+          <PolicyPanel products={state.products} policy={state.policy} port={port} value={gymDraft ?? null}
+            onPolicy={policy => { setGymDraft(undefined); adopted(policy); }}
+            onDraft={changes => setGymDraft(current => ({ ...current, ...changes }))} />
+          {!publicApp && <RedTeamSummary result={state.redteam} />}
+        </div>
         {!publicApp && <div className="other-figures"><h3>Other figures</h3>
           <ul>
             <li><span>Agent cost</span><b>{state.kpis && state.kpis.deals > 0 ? `$${state.kpis.agentCostUsd.toFixed(2)}` : "—"}</b></li>

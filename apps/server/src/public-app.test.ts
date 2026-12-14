@@ -3,6 +3,7 @@ import { createHmac } from "node:crypto";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 import type { AddressInfo } from "node:net";
 import type { Server } from "node:http";
 import { createPublicApp } from "./public-app.js";
@@ -346,16 +347,37 @@ it("retains shop settings across an application restart", async () => {
   cleanups.push(() => rmSync(directory, { recursive: true, force: true }));
 });
 
+it("directs bare visits to Shopify setup help while preserving Shopify's install flow", async () => {
+  const { base } = await start();
+  const visit = await fetch(`${base}/`);
+  expect(visit.status).toBe(200);
+  expect(visit.url).toBe(`${base}/support`);
+  expect(await visit.text()).toContain("Open Dealify from Shopify admin");
+  const host = Buffer.from("admin.shopify.com/store/first").toString("base64url");
+  const launch = await fetch(`${base}/?shop=first.myshopify.com&host=${host}`, { redirect: "manual" });
+  expect(launch.status).toBe(302);
+  expect(launch.headers.get("location")).toContain("https://admin.shopify.com/store/first/apps/");
+});
+
+it("serves the Console's Satoshi and Fredoka fonts at the stylesheet URLs", async () => {
+  const { base } = await start({ WEB_DIST_PATH: fileURLToPath(new URL("../../web/public/", import.meta.url)) });
+  for (const [filename, mime] of [["satoshi-variable.woff2", "font/woff2"], ["fredoka-500.ttf", "font/ttf"]] as const) {
+    const font = await fetch(`${base}/fonts/${filename}`);
+    expect(font.status).toBe(200);
+    expect(font.headers.get("content-type")).toBe(mime);
+    expect((await font.arrayBuffer()).byteLength).toBeGreaterThan(0);
+  }
+});
+
 it("loads App Bridge before the embedded Console and restricts framing to Shopify", async () => {
-  const directory = mkdtempSync(join(tmpdir(), "dealify-web-test-"));
-  writeFileSync(join(directory, "index.html"), '<!doctype html><html><head></head><body><div id="root"></div><script type="module" src="/assets/app.js"></script></body></html>');
-  const { base } = await start({ WEB_DIST_PATH: directory });
-  cleanups.push(() => rmSync(directory, { recursive: true, force: true }));
+  const { base } = await start({ WEB_DIST_PATH: fileURLToPath(new URL("../../web/", import.meta.url)) });
   const response = await fetch(`${base}/?shop=first.myshopify.com&embedded=1`);
   const html = await response.text();
   expect(response.status).toBe(200);
   expect(response.headers.get("content-security-policy")).toContain("frame-ancestors https://first.myshopify.com https://admin.shopify.com");
   expect(html).toContain('<meta name="shopify-api-key" content="test-key">');
+  expect(html).toContain("<title>Dealify · Owner Console</title>");
+  expect(html).toContain("shopifycloud/app-bridge.js");
   expect(html.indexOf("shopifycloud/app-bridge.js")).toBeLessThan(html.indexOf('type="module"'));
   expect(html).not.toContain("test-secret");
 });

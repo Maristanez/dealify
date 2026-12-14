@@ -1,6 +1,6 @@
 # Dealify
 
-For the public Shopify pilot, see the [Fly.io deployment and recovery guide](docs/PUBLIC-OPERATIONS.md). Use the root Dockerfile and `fly.toml`. The historical demo instructions below describe a separate server.
+For the public Shopify pilot, see the [deployment and recovery guide](docs/PUBLIC-OPERATIONS.md). Railway hosts two separate services. The signed Shopify app uses the root Dockerfile. The historical homepage demo needs its own start command.
 
 **Hack the North 2026 · team of 3 · code window Sat 19 Sep 00:00 → Sun 20 Sep 08:00 EDT (32 h)**
 

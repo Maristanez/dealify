@@ -80,6 +80,14 @@ describe("Shopify theme chat integration", () => {
     expect(calls.filter(call => call.url.endsWith("/api/session/reset"))).toEqual([]);
   });
 
+  it("labels rule-based chat when the server disables AI", async () => {
+    const dom = mount(async () => Response.json({ enabled: false, aiEnabled: false }), undefined, window => {
+      window.document.querySelector("[data-ai-chat]")!.insertAdjacentHTML("beforeend", "<button data-ai-chat-voice-toggle></button>");
+    });
+    for (let i = 0; i < 20; i += 1) await Promise.resolve();
+    expect(dom.window.document.querySelector("[data-ai-chat-mode]")?.textContent).toContain("Rule-based");
+  });
+
   it("greets a remembered shopper with what the server recalled, and claims no memory when it recalled nothing", async () => {
     const welcomeAfter = async (greeting: string | null) => {
       const fetchImpl = vi.fn(async (url: string) => new Response(JSON.stringify(url.endsWith("/api/greeting") ? { greeting, recalled: greeting !== null } : { ok: true }))) as unknown as typeof fetch;

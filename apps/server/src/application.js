@@ -18,6 +18,7 @@ export async function createBazaarServer({ env = process.env, fetchImpl = global
 const fetch = fetchImpl;
 const DEFAULT_ALLOWED_ORIGINS = [
   "https://b8wzw0-h3.myshopify.com",
+  "https://dealifytest.myshopify.com",
   "http://127.0.0.1:9293",
   "http://localhost:9293",
 ];
@@ -239,6 +240,7 @@ const server = createServer(async (request, response) => {
 
   if (request.method === "GET" && url.pathname === "/api/voice/config") {
     sendJson(response, request, 200, {
+      aiEnabled: Boolean(backboard),
       enabled: Boolean(elevenLabsApiKey),
       provider: "elevenlabs",
       ttsModel: elevenLabsTtsModel,
@@ -827,8 +829,9 @@ async function shopifyGraphql(query, variables, retried = false) {
 }
 
 function publicProducts(mirror) {
+  const available = variant => variant.inStock && (env.PUBLIC_APP !== "true" || variant.unitCost !== null);
   return mirror.products.map((product) => {
-    const purchasable = product.variants.filter((variant) => variant.inStock);
+    const purchasable = product.variants.filter(available);
     const first = purchasable[0] || product.variants[0];
     return {
       productId: product.gid,
@@ -836,7 +839,7 @@ function publicProducts(mirror) {
       handle: product.handle,
       title: product.title,
       image: product.image,
-      variants: product.variants.map(variant => ({ id: variant.numericId, title: variant.title, price: variant.price, available: variant.inStock })),
+      variants: product.variants.map(variant => ({ id: variant.numericId, title: variant.title, price: variant.price, available: available(variant) })),
       url: `/products/${product.handle}`,
       type: product.productType,
       listPrice: first ? first.price : 0,
@@ -1782,6 +1785,7 @@ function deterministicReply(context) {
   const products = Array.isArray(context.products) ? context.products : [];
   const lastProducts = Array.isArray(context.lastProducts) ? context.lastProducts : [];
   if (isModelIdentityQuestion(message)) {
+    if (!backboard) return { reply: "Chat is in rule-based mode. The store’s pricing rules determine every offer.", local: true };
     return { reply: `This shopkeeper uses ${context.model} through Backboard. Server code, not the language model, calculates every offer total.`, local: true };
   }
   const quantityPrice = quantityPriceReply(message, products);

@@ -329,6 +329,7 @@
         return response.json();
       })
       .then(function (config) {
+        if (mode && config && config.aiEnabled === false) mode.textContent = 'Rule-based shopkeeper. Takes offers.';
         voiceAvailable = Boolean(config && config.enabled && window.MediaRecorder && navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
         // A feature file may have asked for spoken replies before the voice config arrived.
         if (voiceAvailable && spokenRepliesWanted && !voiceEnabled) { voiceEnabled = true; emit('spoken-replies', { on: true }); }

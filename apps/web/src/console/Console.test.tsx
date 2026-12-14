@@ -73,12 +73,12 @@ test("a locally active PAUSE shows a persistence warning until the retry is save
     persistence: "pending",
   });
   port.load = async () => ({ ...(await load()), pausePersistence: saved ? "saved" : "pending" });
-  render(<Console port={port} />);
+  render(<Console port={port} publicApp />);
   await act(async () => {});
 
   await act(async () => screen.getByRole("button", { name: "PAUSE" }).click());
   expect(screen.getByText("Paused")).toBeTruthy();
-  expect(screen.getByText(/PAUSE is active on this server.*still retrying/)).toBeTruthy();
+  expect(screen.getByText(/PAUSE is active/).textContent).toBe("PAUSE is active on this server. Dealify is still retrying the save.");
 
   saved = true;
   await act(async () => { await vi.advanceTimersByTimeAsync(1_000); });

@@ -8,9 +8,27 @@ The root Dockerfile installs the pinned pnpm version and lockfile, builds the Co
 
 Locally: Node 24, `pnpm install --frozen-lockfile`, `pnpm build`, `pnpm start:public`. Historical `pnpm start` serves the demo and must not be used for the public deployment.
 
-## Fly.io migration
+## Railway test deployments
 
-The pilot targets [Fly.io](../fly.toml) in Ashburn, Virginia. Review [platform limits, billing and backup behavior](../research/fly-public-operations.md). On the personal Free plan with a card the proposed Machine and volume use about US$3.84 per 30 days before traffic. Reaching $5 across the organization automatically converts the whole month to paid usage. Without a card the Machine is stopped after five minutes. Check the actual plan, other resources and remaining allowance first. Fly provides no hard spending cap. Confirm the owner accepts this billing exposure before provisioning. Monitor aggregate usage during the pilot and act on low-credit warnings before the threshold is reached.
+The development theme sends homepage and product chat to the single-store `bazaar-chat` service at `/api/chat`. The new app embed runs on product pages through the signed Shopify proxy at `/apps/dealify`. A successful pilot health check tells us nothing about the homepage chat. Leave the demo URL in place until a separate preview theme has passed the Shopify app installation checks.
+
+Prepare a clean Docker upload from the reviewed local HEAD. Choose one of the following commands and a new output directory outside the repository.
+
+```sh
+bash scripts/railway-context.sh bazaar-chat ../demo-upload
+bash scripts/railway-context.sh dealify-pilot ../pilot-upload
+```
+
+The script uses tracked application files only. It excludes the historical Nixpacks manifest, local environment and databases. From the matching output directory, run `railway up --project "$PROJECT_ID" --environment "$ENVIRONMENT_ID" --service "$SERVICE_ID" --detach` after checking all three IDs. Check that Railway uses the Dockerfile command and the assigned port. Do not use a service start override.
+
+- **Demo** uses `apps/server/src/index.js`, the existing Shopify catalog and Supabase policy. The generated start command disables Backboard and ElevenLabs without changing saved credentials. An explicit `ALLOWED_ORIGINS` replaces defaults and must include the actual HTTPS storefront origin. Require a healthy policy, `mirrorSource` of `shopify-admin`, a nonempty catalog and a real storefront reply. Do not accept the offer during a smoke test. The demo loses in-memory offers on restart.
+- **Pilot** uses `apps/server/src/public-index.js` and the existing volume at `/data`. Check that bare visits reach setup help, anonymous merchant API calls return 401 and the registered Shopify launch still works. Keep the actual pilot credentials and data separate from the demo. The current deployment uses disposable credentials.
+
+The Free services sleep and share a usage allowance. Scheduled cleanup and reconciliation can stall when the pilot sleeps. Treat this as a test environment until durable background processing and the recovery steps below are verified.
+
+## Earlier Fly.io trial
+
+The optional [Fly.io manifest](../fly.toml) targets Ashburn, Virginia. Review [platform limits, billing and backup behavior](../research/fly-public-operations.md). On the personal Free plan with a card the proposed Machine and volume use about US$3.84 per 30 days before traffic. Reaching $5 across the organization automatically converts the whole month to paid usage. Without a card the Machine is stopped after five minutes. Check the actual plan, other resources and remaining allowance first. Fly provides no hard spending cap. Confirm the owner accepts this billing exposure before provisioning. Monitor aggregate usage during the pilot and act on low-credit warnings before the threshold is reached.
 
 1. Inventory the old Railway project, any mounted database and pending cleanup jobs. Keep the previous deployment, data and recovery key intact. An offline URL cannot establish that a volume is empty. For an existing pilot, stop source writes and workers, take a consistent SQLite backup, verify it offline and transfer it with the original key before starting the destination. The historical demo used different storage. Never use a synthetic test database or key as the new production store.
 2. For a **new** pilot, choose a unique app name in the personal organization. From the repo root use `fly apps create "$FLY_APP" --org personal` after setting `FLY_APP` to that name. For an existing app check its identity, Machines and volumes before changing anything. The config deliberately has no fixed app name. Use the verified app's actual hostname.
@@ -20,7 +38,7 @@ The pilot targets [Fly.io](../fly.toml) in Ashburn, Virginia. Review [platform l
 6. Verify `fly status`, `fly checks list`, `fly ips list` and `fly volumes list` with `--app "$FLY_APP"`. Test HTTPS readiness, support, privacy and rejection of anonymous API requests. Record the volume ID and confirm a synthetic setting survives replacement. Keep the previous host available for rollback until acceptance. Do not point Shopify at an unreserved hostname.
 7. Once healthy, run `SHOPIFY_APP_URL="https://${FLY_APP}.fly.dev" pnpm configure:shopify` with the matching registered client ID in the environment. Review the app and callback URLs, validate the Shopify configuration, then deploy the Shopify app version and extensions to the registered app. Test on the development store before public distribution. If rollback is needed, pause offers, stop writes and reconcile the latest database and jobs before restoring the previous working app version and URL.
 
-The legacy `railway.json` matches the original demo on `main`. It cannot serve as a public pilot rollback. Keep the last working public release and its storage available separately when upgrading an existing pilot. This migration makes no changes to the Railway account.
+Keep the last working public release and its storage available separately when upgrading an existing pilot.
 
 ## Required service settings
 

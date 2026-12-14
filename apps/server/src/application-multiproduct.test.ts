@@ -494,3 +494,53 @@ function shopifyProduct(id: string, title: string, handle: string, productType: 
     }] },
   };
 }
+
+it("allows the renamed development storefront to send homepage chat requests", async () => {
+  const base = await start();
+  const origin = "https://dealifytest.myshopify.com";
+  const response = await fetch(base + "/api/chat", {
+    method: "OPTIONS",
+    headers: { Origin: origin, "Access-Control-Request-Method": "POST", "Access-Control-Request-Headers": "content-type" },
+  });
+  expect(response.status).toBe(204);
+  expect(response.headers.get("access-control-allow-origin")).toBe(origin);
+});
+
+it("keeps the requested quantity and caps the homepage offer at the listed price", async () => {
+  const base = await start();
+  const { body } = await chat(base, { shopperId: "homepage-ridge", message: "can you give me 2 ridge lite for $200", page: { type: "index" } });
+  expect(body.card, body.reply).toBeDefined();
+  expect(body.card.option.items).toEqual([expect.objectContaining({ title: "Ridge Lite", qty: 2 })]);
+  expect(body.card.option.listTotal).toBe(19800);
+  expect(body.card.option.total).toBeLessThanOrEqual(19800);
+});
+
+it("offers only eligible variants when the first size is missing its cost", async () => {
+  const variants = [null, { amount: "45", currencyCode: "CAD" }].map((unitCost, index) => ({
+    id: "gid://shopify/ProductVariant/" + (index + 1), title: "Size " + (index + 1),
+    price: index ? "100" : "80", inventoryQuantity: 5, inventoryItem: { unitCost },
+  }));
+  const base = await start({
+    env: { PUBLIC_APP: "true", SHOPIFY_SHOP: "store" },
+    accessToken: async () => "test",
+    fetchImpl: async () => Response.json({ data: { shop: { currencyCode: "CAD" }, products: {
+      nodes: [{ id: "gid://shopify/Product/1", title: "Runner", handle: "runner", variants: { nodes: variants } }],
+    } } }),
+  });
+  const { items } = await (await fetch(base + "/api/products?handle=runner")).json();
+  expect(items[0]).toMatchObject({
+    openToOffers: true, selectedVariantNumericId: "2", listPrice: 10000, sizes: ["Size 2"],
+    variants: [{ available: false }, { available: true }],
+  });
+  expect(JSON.stringify(items)).not.toContain("unitCost");
+});
+
+it("explains rule-based mode when AI is disabled", async () => {
+  const base = await start();
+  const shopperId = "homepage-mode";
+  const config = await fetch(base + "/api/voice/config").then(response => response.json());
+  expect(config.aiEnabled).toBe(false);
+  const { body } = await chat(base, { shopperId, message: "What LLM model are you using?" });
+  expect(body.reply).toContain("rule-based");
+  expect(body.reply).not.toContain("Backboard");
+});

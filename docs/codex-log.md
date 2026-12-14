@@ -402,3 +402,7 @@ The migration review prompted a clarification in the spec and operations guide a
 ## December 14, 2026 — Match the Fly dashboard HTTP port
 
 The dashboard routed HTTP health checks to port 8080 while the first trial container listened on 3000. The existing HTTP smoke test now requires the dashboard port and failed against the previous manifest. Aligned Docker and Fly settings on 8080. Only disposable credentials were used in the trial. No production data or Shopify traffic moved.
+
+## December 14, 2026 — Diagnose the development storefront chat
+
+The live theme called the offline demo and received a Railway 404. The separate pilot rejected the legacy request as expected. The demo service already included the renamed store in its environment but its local defaults omitted it. Added a preflight check, a two-unit homepage offer test, and separate Docker upload contexts that preserve the two entry points. Fixed first-size selection on products with missing costs, pricing previews and saved settings, direct pilot visits, fonts, title and retry wording. The merchant warning identifies unavailable sizes. The store script now labels rule-based mode when the server reports AI disabled. This script needs a separate theme deployment. The local suite passed 659 tests, type checks and the Console build. Live storefront acceptance and public Shopify approval are separate checks.

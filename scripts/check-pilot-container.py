@@ -93,6 +93,11 @@ try:
             assert error.code == 401
         else:
             raise RuntimeError("Unauthenticated app request succeeded")
+        with urlopen(origin + "/", timeout=5) as response:
+            assert response.url == origin + "/support"
+        for font in ["satoshi-variable.woff2", "fredoka-500.ttf"]:
+            with urlopen(origin + "/fonts/" + font, timeout=5) as response:
+                assert response.headers.get_content_type().startswith("font/") and response.read(1)
         for page in ["/support", "/privacy"]:
             with urlopen(origin + page, timeout=5) as response:
                 assert b"Dealify" in response.read()

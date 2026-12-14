@@ -200,6 +200,12 @@ export function createPublicApp({ env = process.env, fetchImpl = globalThis.fetc
     runtime.server.emit("request", request, response);
   });
   app.use("/assets", express.static(`${webRoot}/assets`, { immutable: true, maxAge: "1y", index: false }));
+  app.use("/fonts", express.static(`${webRoot}/fonts`, { maxAge: "1d", index: false }));
+  app.get("/", (request, response, next) => {
+    if (Object.keys(request.query).length) return next();
+    response.setHeader("Cache-Control", "no-store");
+    response.redirect("/support");
+  });
   app.get(["/", "/console", "/console/"], shopify.ensureInstalledOnShop(), (_request, response) => {
     const html = readFileSync(`${webRoot}/index.html`, "utf8");
     const clientId = String(env.SHOPIFY_API_KEY).replace(/[&<>"']/g, character => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[character]));
