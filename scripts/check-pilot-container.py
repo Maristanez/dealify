@@ -1,5 +1,6 @@
 """Exercise the Fly service contract against a local, disposable Docker volume."""
 import base64
+import json
 from contextlib import contextmanager
 from pathlib import PurePosixPath
 import secrets
@@ -80,6 +81,9 @@ def record(action):
     """, action)
 
 
+runtime = json.loads(docker("image", "inspect", image))[0]["Config"]
+assert f"PORT={port}" in runtime["Env"], "The image must default to the Fly service port"
+assert f"{port}/tcp" in runtime["ExposedPorts"], "The image must expose the Fly service port"
 docker("volume", "create", volume)
 try:
     with running() as origin:
