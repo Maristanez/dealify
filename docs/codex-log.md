@@ -388,3 +388,11 @@
 **Evidence:** 650 tests / 60 files and server TypeScript check pass. The acceptance regression failed with an unavailable full catalog before the targeted refresh and passes afterward; seven changed-data cases refuse minting. The new query validates against 2026-10 (read_products/read_inventory). A local scratch validator lacked schema assets; the original bundled validator passed. Separate standards/spec reviews found no actionable issues. Updated the existing text-acceptance regression to check the corrected button and no-hold wording.
 
 **Deployment verification:** GitHub run 44248127150 passed application tests, complete workspace typecheck/build, Docker build, HTTP readiness/auth/public-page smoke checks and graceful container exit. Actual Railway rollout and live Shopify acceptance remain unverified.
+
+
+## December 14, 2026 — Fly.io pilot migration
+
+- **Request.** Switch the free pilot from Railway to Fly.io while preserving its SQLite storage.
+- **Changes.** Added a single-Machine Fly manifest and cutover guide. Kept the legacy Railway demo config at its main-branch settings. The Docker CI job now checks the Fly service configuration and verifies that an encrypted synthetic setting survives replacing the container on a named volume.
+- **Checks.** Parsed the Fly TOML and smoke script locally. The PR workflow runs the application and container checks on Linux. Fly account access and actual hosted acceptance are separate steps.
+- **Open.** Inventory any existing data before cutover, reserve the hostname and provision Fly resources, verify HTTPS and persistence, then update the registered Shopify configuration. The existing release gates still apply.

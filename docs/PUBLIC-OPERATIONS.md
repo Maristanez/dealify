@@ -8,7 +8,19 @@ The root Dockerfile installs the pinned pnpm version and lockfile, builds the Co
 
 Locally: Node 24, `pnpm install --frozen-lockfile`, `pnpm build`, `pnpm start:public`. Historical `pnpm start` serves the demo and must not be used for the public deployment.
 
-The updated `railway.json` selects Docker and the public entry point only as a transition for the existing service. Railway stops reading legacy config on **December 1, 2026**. Import/migrate the actual project following [Railway research](../research/railway-public-operations.md), preserving existing secrets and resources. Do not invent a project graph or apply one that omits existing volumes. Committing `.railway` files alone does not apply configuration. Remove legacy config only after the stored path is cleared and replacement settings are applied.
+## Fly.io migration
+
+The pilot targets [Fly.io](../fly.toml) in Ashburn, Virginia. Review [platform limits, billing and backup behavior](../research/fly-public-operations.md). On the personal Free plan with a card the proposed Machine and volume use about US$3.84 per 30 days before traffic. Reaching $5 across the organization automatically converts the whole month to paid usage. Without a card the Machine is stopped after five minutes. Check the actual plan, other resources and remaining allowance first.
+
+1. Inventory the old Railway project, any mounted database and pending cleanup jobs. Keep the previous deployment, data and recovery key intact. An offline URL cannot establish that a volume is empty. For an existing pilot, stop source writes and workers, take a consistent SQLite backup, verify it offline and transfer it with the original key before starting the destination. The historical demo used different storage. Never use a synthetic test database or key as the new production store.
+2. For a **new** pilot, choose a unique app name in the personal organization. From the repo root use `fly apps create "$FLY_APP" --org personal` after setting `FLY_APP` to that name. For an existing app check its identity, Machines and volumes before changing anything. The config deliberately has no fixed app name. Use the verified app's actual hostname.
+3. Stage only this app's settings using Fly Secrets. Set `SHOPIFY_API_KEY`, `SHOPIFY_API_SECRET`, `SHOPIFY_APP_URL=https://<reserved-name>.fly.dev` and the base64 `DATA_ENCRYPTION_KEY` from protected storage. Use 32 new random bytes only for an empty installation and escrow the key separately. Add the monitored `SUPPORT_EMAIL` when available. Use `fly secrets import --stage --app "$FLY_APP"` with a private, filtered input on stdin. Never upload a whole demo environment. The manifest supplies port, storage path, hosting disclosure and disabled AI. Keep provider credentials out until the AI review is complete.
+4. Run `fly config validate --strict --app "$FLY_APP"`, then `fly volumes list --app "$FLY_APP"`. For a fresh pilot with no existing volume create just one with `fly volumes create dealify_data --app "$FLY_APP" --region iad --size 1 --scheduled-snapshots --snapshot-retention 5`. Reuse that same volume on updates. Stop if it disappears or changes unexpectedly. A new empty volume can pass health checks.
+5. Deploy the reviewed commit with `fly deploy --app "$FLY_APP" --ha=false`. The Fly dashboard's GitHub launch is an alternative when the CLI is unavailable. Select this repository and the reviewed branch, root Dockerfile and fly.toml. Check the deployment plan before launch. Use one Machine, one matching volume, shared IPv4 and HTTPS. Avoid multiple writers, extra replicas and automatic deployments from unreviewed branches.
+6. Verify `fly status`, `fly checks list`, `fly ips list` and `fly volumes list` with `--app "$FLY_APP"`. Test HTTPS readiness, support, privacy and rejection of anonymous API requests. Record the volume ID and confirm a synthetic setting survives replacement. Keep the previous host available for rollback until acceptance. Do not point Shopify at an unreserved hostname.
+7. Once healthy, run `SHOPIFY_APP_URL="https://${FLY_APP}.fly.dev" pnpm configure:shopify` with the matching registered client ID in the environment. Review the app and callback URLs, validate the Shopify configuration, then deploy the Shopify app version and extensions to the registered app. Test on the development store before public distribution. If rollback is needed, pause offers, stop writes and reconcile the latest database and jobs before restoring the previous working app version and URL.
+
+The legacy `railway.json` remains at its original demo settings. This migration makes no changes to the Railway account.
 
 ## Required service settings
 
@@ -25,13 +37,13 @@ On SIGTERM/SIGINT, the app marks itself unavailable and stops accepting connecti
 
 ## Deployment evidence
 
-GitHub CI checks tests, types/build and a Docker HTTP smoke test: readiness, authentication rejection, public documents and graceful exit with synthetic configuration. Local source tests do not prove a container build; inspect CI for the proposed commit.
+GitHub CI checks tests, types/build and a Docker smoke test using the Fly port, memory limit, persistent mount, health path and shutdown settings. It checks readiness, authentication rejection, public documents, graceful exit and encrypted settings across container replacement with synthetic configuration. Local source tests do not prove a container build; inspect CI for the proposed commit.
 
 Verify effective settings, Node version, mount permissions and free space in the target environment. Install on the development store, save settings, redeploy and confirm settings/jobs survive. Test authentication, proxy/webhook signatures, theme activation, negotiation, test payment/refund, uninstall and reinstall on the final HTTPS host. Readiness alone cannot replace these checks.
 
 ## Backup and restore gate
 
-Before launch, enable and verify daily volume backups (documented six-day retention), define expiry for manual copies and retained old volumes, and complete a restore drill. This is a proposal, not an enabled schedule. Weekly/monthly schedules change retention promises. Prove SQLite recovery from native snapshots; never copy only the live database without its WAL. Use SQLite's online backup API or `VACUUM INTO` for a consistent application copy and protect its readable metadata. Check integrity and actual record decryption with the matching key.
+Before launch, enable and verify daily Fly volume snapshots (configured for five days) and independent SQLite backups, define expiry for manual copies and retained old volumes, and complete a restore drill. This is a proposal, not an enabled schedule. Weekly/monthly schedules change retention promises. Prove SQLite recovery from native snapshots; never copy only the live database without its WAL. Use SQLite's online backup API or `VACUUM INTO` for a consistent application copy and protect its readable metadata. Check integrity and actual record decryption with the matching key.
 
 1. Stop public traffic and workers. Record the restore point and preserve the current volume privately. Inspect the staged replacement mount before restoring.
 2. Keep the restored app offline. Verify integrity, key, shop isolation, session expiry and pending jobs with synthetic data first.
@@ -41,12 +53,12 @@ Before launch, enable and verify daily volume backups (documented six-day retent
 
 ## Monitoring and incidents
 
-Railway healthchecks gate deployment only. Configure an independent HTTPS probe with a real recipient and verify failure/recovery alerts. Monitor disk space, restarts, write errors, stale backups and overdue reconciliation/privacy work. Authenticated `/api/app` exposes `ai.pendingDeletion`; aggregate cleanup backlog/retry failures are logged without messages/resource IDs. Reporting exposes pending order synchronization.
+Fly service health checks remove an unhealthy Machine from routing. With one Machine, a failed check can take the app offline. Configure an independent HTTPS probe with a real recipient and verify failure/recovery alerts. Monitor disk space, restarts, write errors, stale backups and overdue reconciliation/privacy work. Authenticated `/api/app` exposes `ai.pendingDeletion`; aggregate cleanup backlog/retry failures are logged without messages/resource IDs. Reporting exposes pending order synchronization.
 
 Keep offers paused when checkout or storage integrity is uncertain. Preserve cleanup/reconciliation records; do not erase the database, replace its key or switch provider accounts to clear errors. Use normal Shopify checkout as the merchant fallback. Avoid logging tokens, request bodies, raw webhooks, full request URLs or chat text.
 
-Host access logs may contain IPs and request metadata. Railway's visible log windows do not prove physical deletion (upgrading can restore older logs). Obtain actual retention/deletion commitments and finalize `/privacy` before release; its current hosting details remain unfinished.
+Host access logs may contain IPs and request metadata. Obtain actual retention/deletion commitments and finalize `/privacy` before release; its current hosting details remain unfinished.
 
 ## Current blockers
 
-The observed workspace has an expired trial and the service is offline. Native Railway CLI exits before authentication, so no migration plan was generated/applied. No subscription purchase, deployment, volume/backup setup or production AI activation is claimed. Billing can be handled in the existing Railway account without desktop Computer Use. Support email, provider/hosting terms, deletion replay, restore drill, alert recipient and live Shopify acceptance remain release gates.
+The last known Railway endpoint returned HTTP 404 on December 14. Fly account access, resource provisioning, data inventory, live verification, privacy terms, support email, deletion replay, restore drill, monitoring and Shopify acceptance are pending. CI does not deploy this service.
